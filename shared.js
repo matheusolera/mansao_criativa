@@ -203,10 +203,57 @@ function setupMobileMenu() {
   document.body.appendChild(overlay);
 }
 
+// ── TEMA CLARO / ESCURO ──
+// A escolha fica salva no navegador (localStorage 'mc_theme'). Sem escolha salva,
+// segue o tema do sistema. O <head> de cada página aplica o tema antes de desenhar
+// a tela, para não piscar; aqui ficam o botão e a troca.
+const THEME_KEY = 'mc_theme';
+const ICON_MOON = '<svg viewBox="0 0 20 20" fill="none"><path d="M16.5 12.3A7 7 0 0 1 7.7 3.5a7 7 0 1 0 8.8 8.8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+const ICON_SUN  = '<svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.7"/><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+
+function currentTheme() { return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'; }
+
+function applyTheme(theme) {
+  if (theme === 'dark') document.documentElement.dataset.theme = 'dark';
+  else delete document.documentElement.dataset.theme;
+  const btn = document.getElementById('themeToggle');
+  if (btn) {
+    const dark = theme === 'dark';
+    btn.innerHTML = (dark ? ICON_SUN : ICON_MOON) + `<span>${dark ? 'Tema claro' : 'Tema escuro'}</span>`;
+    btn.setAttribute('aria-label', dark ? 'Mudar para o tema claro' : 'Mudar para o tema escuro');
+    btn.setAttribute('aria-pressed', String(dark));
+  }
+  // Páginas com gráficos escutam este evento para redesenhar com as novas cores
+  document.dispatchEvent(new CustomEvent('themechange', { detail: { theme } }));
+}
+
+function toggleTheme() {
+  const next = currentTheme() === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  applyTheme(next);
+}
+
+// Lê uma cor do tema atual (ex: themeColor('--text-mid')), para gráficos e canvas
+function themeColor(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+function setupThemeToggle() {
+  if (document.getElementById('themeToggle')) return;
+  const btn = document.createElement('button');
+  btn.id = 'themeToggle';
+  btn.type = 'button';
+  btn.className = 'theme-toggle';
+  btn.addEventListener('click', toggleTheme);
+  const sidebar = document.querySelector('.sidebar');
+  if (sidebar) sidebar.appendChild(btn);
+  else { btn.classList.add('floating'); document.body.appendChild(btn); }
+  applyTheme(currentTheme());
+}
+
 // Chama o setup assim que o DOM estiver pronto
+function setupUI() { setupMobileMenu(); setupThemeToggle(); }
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', setupMobileMenu);
+  document.addEventListener('DOMContentLoaded', setupUI);
 } else {
-  setupMobileMenu();
+  setupUI();
 }
 

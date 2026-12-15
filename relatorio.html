@@ -4,7 +4,8 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Relatórios – Mansão Criativa</title>
-  <link rel="stylesheet" href="style.css?v=2"/>
+  <link rel="stylesheet" href="style.css?v=3"/>
+  <script>try{var t=localStorage.getItem('mc_theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
@@ -51,18 +52,70 @@
   </div>
 </main>
 <div class="toast" id="toast"></div>
-<script src="shared.js?v=2"></script>
+<script src="shared.js?v=3"></script>
 <script>
 if (!requireAuth()) throw new Error("redirect");
 
-function barCfg(labels, data, opts={}) {
+let charts = [], reportData = null;
+
+// Cores dos gráficos lidas do tema atual (claro ou escuro)
+function chartTheme() {
+  const dark = currentTheme() === 'dark';
   return {
-    type: opts.type||'bar',
-    data: { labels, datasets:[{ data, backgroundColor: opts.colors||'#946748', borderColor:'#8B5E3C', borderWidth:1.5, borderRadius:4 }] },
-    options: { responsive:true, plugins:{ legend:{display:opts.legend||false}, tooltip:{backgroundColor:'#8B5E3C',titleColor:'#F5E6D3',bodyColor:'#F5E6D3',titleFont:{family:'Bree Serif'},bodyFont:{family:'Bree Serif'}} },
-      scales: opts.type==='doughnut' ? {} : { x:{ticks:{color:'#946748',font:{family:'Bree Serif',size:11}},grid:{color:'rgba(185,140,100,.2)'}}, y:{ticks:{color:'#946748',font:{family:'Bree Serif',size:11}},grid:{color:'rgba(185,140,100,.2)'}} } }
+    bar: dark ? '#D96C6C' : '#D96C6C', barBorder: dark ? '#E8807A' : '#C05858',
+    text: themeColor('--text-mid'), grid: dark ? 'rgba(245,230,211,.08)' : 'rgba(185,140,100,.2)',
+    tipBg: dark ? '#F5E6D3' : '#8B5E3C', tipText: dark ? '#3A2522' : '#F5E6D3',
+    surface: themeColor('--card-bg'), font: themeColor('--font-body'),
+    status: dark
+      ? {'Finalizado':'#7FC98A','A receber':'#7FAEE6','Pendente':'#E6B85C','Cancelado':'#F08A80'}
+      : {'Finalizado':'#6AAA6A','A receber':'#4A8FC0','Pendente':'#E6C84A','Cancelado':'#D9534F'},
+    other: dark ? '#6B5646' : '#E6D2BA',
   };
 }
+
+function tooltipCfg(t) {
+  return { backgroundColor: t.tipBg, titleColor: t.tipText, bodyColor: t.tipText, titleFont: { family: t.font }, bodyFont: { family: t.font } };
+}
+
+function barCfg(labels, data, t) {
+  const axis = { ticks: { color: t.text, font: { family: t.font, size: 11 } }, grid: { color: t.grid }, border: { color: t.grid } };
+  return {
+    type: 'bar',
+    data: { labels, datasets: [{ data, backgroundColor: t.bar, borderColor: t.barBorder, borderWidth: 1.5, borderRadius: 4 }] },
+    options: { responsive: true, plugins: { legend: { display: false }, tooltip: tooltipCfg(t) }, scales: { x: axis, y: axis } }
+  };
+}
+
+function renderCharts() {
+  if (!reportData) return;
+  charts.forEach(c => c.destroy()); charts = [];
+  const { pedidos, clientes, prodPedido } = reportData;
+  const t = chartTheme();
+
+  // Receita por mês (regime de caixa: conta pelo recebimento de pedidos finalizados)
+  const byMonth={};
+  pedidos.forEach(p=>{ if(p.status!=='Finalizado'||!p.data_recebimento)return; const k=fiscalMonthOf(p.data_recebimento); byMonth[k]=(byMonth[k]||0)+(p.valor||0); });
+  const mKeys=Object.keys(byMonth).sort().slice(-8);
+  charts.push(new Chart(document.getElementById('chartMensal'), barCfg(mKeys.map(k=>{const[y,m]=k.split('-');return m+'/'+y.slice(2);}), mKeys.map(k=>byMonth[k]), t)));
+
+  // Status
+  const byStatus={};
+  pedidos.forEach(p=>{ byStatus[p.status||'N/A']=(byStatus[p.status||'N/A']||0)+1; });
+  charts.push(new Chart(document.getElementById('chartStatus'),{type:'doughnut',data:{labels:Object.keys(byStatus),datasets:[{data:Object.values(byStatus),backgroundColor:Object.keys(byStatus).map(s=>t.status[s]||t.other),borderColor:t.surface,borderWidth:2}]},options:{responsive:true,plugins:{legend:{display:true,position:'bottom',labels:{font:{family:t.font,size:12},color:t.text,padding:16}},tooltip:tooltipCfg(t)}}}));
+
+  // Top produtos
+  const byProd={};
+  prodPedido.forEach(p=>{ const n=p.produtos?.nome||('#'+p.id_produto); byProd[n]=(byProd[n]||0)+(p.preco_total||0); });
+  const topP=Object.entries(byProd).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  charts.push(new Chart(document.getElementById('chartProdutos'), barCfg(topP.map(x=>x[0]),topP.map(x=>x[1]), t)));
+
+  // Top clientes
+  const byCli={};
+  pedidos.forEach(p=>{ const c=clientes.find(x=>x.id_cliente===p.id_cliente); const n=c?`${c.nome} ${c.sobrenome||''}`.trim():('#'+p.id_cliente); byCli[n]=(byCli[n]||0)+(p.valor||0); });
+  const topC=Object.entries(byCli).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  charts.push(new Chart(document.getElementById('chartClientes'), barCfg(topC.map(x=>x[0]),topC.map(x=>x[1]), t)));
+}
+
 async function loadReports() {
   loadStart();
   try {
@@ -77,33 +130,12 @@ async function loadReports() {
     document.getElementById('kpi-pedidos').textContent  = pedidos.length;
     document.getElementById('kpi-clientes').textContent = clientes.length;
     document.getElementById('kpi-ticket').textContent   = 'R$ '+fmtMoney(ticket);
-
-    // Receita por mês (regime de caixa: conta pelo recebimento de pedidos finalizados)
-    const byMonth={};
-    pedidos.forEach(p=>{ if(p.status!=='Finalizado'||!p.data_recebimento)return; const k=fiscalMonthOf(p.data_recebimento); byMonth[k]=(byMonth[k]||0)+(p.valor||0); });
-    const mKeys=Object.keys(byMonth).sort().slice(-8);
-    new Chart(document.getElementById('chartMensal'), barCfg(mKeys.map(k=>{const[y,m]=k.split('-');return m+'/'+y.slice(2);}), mKeys.map(k=>byMonth[k])));
-
-    // Status
-    const byStatus={};
-    pedidos.forEach(p=>{ byStatus[p.status||'N/A']=(byStatus[p.status||'N/A']||0)+1; });
-    const sCols={'Finalizado':'#6aaa6a','A receber':'#4a8fc0','Pendente':'#e6c84a','Cancelado':'#d9534f'};
-    new Chart(document.getElementById('chartStatus'),{type:'doughnut',data:{labels:Object.keys(byStatus),datasets:[{data:Object.values(byStatus),backgroundColor:Object.keys(byStatus).map(s=>sCols[s]||'#E6D2BA'),borderColor:'#F5E6D3',borderWidth:2}]},options:{responsive:true,plugins:{legend:{display:true,position:'bottom',labels:{font:{family:'Bree Serif',size:12},color:'#8B5E3C',padding:16}},tooltip:{backgroundColor:'#8B5E3C',titleColor:'#F5E6D3',bodyColor:'#F5E6D3'}}}});
-
-    // Top produtos
-    const byProd={};
-    prodPedido.forEach(p=>{ const n=p.produtos?.nome||('#'+p.id_produto); byProd[n]=(byProd[n]||0)+(p.preco_total||0); });
-    const topP=Object.entries(byProd).sort((a,b)=>b[1]-a[1]).slice(0,6);
-    new Chart(document.getElementById('chartProdutos'), barCfg(topP.map(x=>x[0]),topP.map(x=>x[1])));
-
-    // Top clientes
-    const byCli={};
-    pedidos.forEach(p=>{ const c=clientes.find(x=>x.id_cliente===p.id_cliente); const n=c?`${c.nome} ${c.sobrenome||''}`.trim():('#'+p.id_cliente); byCli[n]=(byCli[n]||0)+(p.valor||0); });
-    const topC=Object.entries(byCli).sort((a,b)=>b[1]-a[1]).slice(0,6);
-    new Chart(document.getElementById('chartClientes'), barCfg(topC.map(x=>x[0]),topC.map(x=>x[1])));
+    reportData = { pedidos, clientes, prodPedido };
+    renderCharts();
   } catch(e) { toast('Erro: '+e.message,true); }
   loadDone();
 }
+document.addEventListener('themechange', renderCharts);
 loadReports();
 </script>
 </body>
