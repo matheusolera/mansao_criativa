@@ -374,7 +374,7 @@ html[data-theme="dark"] .hero-card::after, html[data-theme="dark"] .login-art::a
 html[data-theme="dark"] .login-art::before { display: none; }
 html[data-theme="dark"] .hero-card::before {
   top: 50%; right: 48px; width: 96px; height: 118px; transform: translateY(-50%); border-radius: 0;
-  background: url('img/lampada.png?v=1') center / contain no-repeat; opacity: .95;
+  background: url('img/lampada.png?v=2') center / contain no-repeat; opacity: .95;
 }
 html[data-theme="dark"] .hero-card .label, html[data-theme="dark"] .hero-card .formula { color: #8B949E; opacity: 1; }
 html[data-theme="dark"] .hero-card .value { color: #F5E6D3; }
