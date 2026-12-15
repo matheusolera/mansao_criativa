@@ -264,7 +264,7 @@ function renderCostList(tipo) {
       <input type="text" class="c-nome" placeholder="${isVar ? 'Ex: Comissão, Taxa do cartão…' : 'Ex: Aluguel, Internet…'}" value="${(c.nome || '').replace(/"/g,'&quot;')}" oninput="updateCost('${tipo}','${key}','nome',this.value)"/>
       ${valorInput}
       <div class="actions">
-        <button class="btn-icon btn-del-icon" onclick="removeCost('${tipo}','${key}')" title="Remover"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 4h9M5.5 4V2.5h3V4M6 6.5v4M8 6.5v4M3.5 4l.5 8h6l.5-8" stroke="#b71c1c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="btn-icon btn-del-icon" onclick="removeCost('${tipo}','${key}')" title="Remover"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 4h9M5.5 4V2.5h3V4M6 6.5v4M8 6.5v4M3.5 4l.5 8h6l.5-8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--danger)"/></svg></button>
       </div>
     </div>`;
   }).join('');

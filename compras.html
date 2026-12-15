@@ -29,7 +29,7 @@
 
   <div class="toolbar">
     <div class="search-wrap">
-      <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="#946748" stroke-width="1.8"/><path d="M10.5 10.5L14 14" stroke="#946748" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke-width="1.8" style="stroke:var(--text-mid)"/><path d="M10.5 10.5L14 14" stroke-width="1.8" stroke-linecap="round" style="stroke:var(--text-mid)"/></svg>
       <input type="text" id="searchInput" placeholder="Buscar por fornecedor ou observação…" oninput="filterData()"/>
     </div>
     <button class="btn" onclick="openNewModal()">
@@ -252,7 +252,7 @@ function render() {
       <div class="data-row tbl-compras">
         <span class="left toggle-span" data-label="Detalhes">
           <button class="toggle-btn ${isExp ? 'open' : ''}" onclick="toggleExp(${c.id_compra})">
-            <svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" stroke="#8B5E3C" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+            <svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" stroke-width="2" stroke-linecap="round" fill="none" style="stroke:var(--text-dark)"/></svg>
           </button>
         </span>
         <span class="id-cell" data-label="ID">#${c.id_compra}</span>
@@ -262,8 +262,8 @@ function render() {
         <span data-label="Transporte">R$ ${fmtMoney(transporte)}</span>
         <span data-label="Total" style="color:var(--accent);font-weight:700">${cached ? 'R$ ' + fmtMoney(total) : '…'}</span>
         <span class="row-actions">
-          <button class="btn-icon btn-edit-icon" onclick="openEdit(${c.id_compra})" title="Editar"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M9.5 2.5L11.5 4.5L5 11H3v-2L9.5 2.5Z" stroke="#856404" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
-          <button class="btn-icon btn-del-icon" onclick="openDel(${c.id_compra})" title="Excluir"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 4h9M5.5 4V2.5h3V4M6 6.5v4M8 6.5v4M3.5 4l.5 8h6l.5-8" stroke="#b71c1c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="btn-icon btn-edit-icon" onclick="openEdit(${c.id_compra})" title="Editar"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M9.5 2.5L11.5 4.5L5 11H3v-2L9.5 2.5Z" stroke-width="1.8" stroke-linejoin="round" style="stroke:var(--warn)"/></svg></button>
+          <button class="btn-icon btn-del-icon" onclick="openDel(${c.id_compra})" title="Excluir"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 4h9M5.5 4V2.5h3V4M6 6.5v4M8 6.5v4M3.5 4l.5 8h6l.5-8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--danger)"/></svg></button>
         </span>
       </div>
       ${expHtml}

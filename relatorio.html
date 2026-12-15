@@ -63,13 +63,13 @@ function chartTheme() {
   const dark = currentTheme() === 'dark';
   return {
     bar: dark ? '#E07C78' : '#D96C6C', barBorder: dark ? '#E07C78' : '#C05858',
-    text: themeColor('--text-mid'), grid: dark ? 'rgba(255,255,255,.06)' : 'rgba(185,140,100,.2)',
-    tipBg: dark ? '#F2E8DC' : '#8B5E3C', tipText: dark ? '#1D191A' : '#F5E6D3',
+    text: themeColor('--text-mid'), grid: dark ? '#21262D' : 'rgba(185,140,100,.2)',
+    tipBg: dark ? '#E6EDF3' : '#8B5E3C', tipText: dark ? '#0D1117' : '#F5E6D3',
     surface: themeColor('--card-bg'), font: themeColor('--font-body'),
     status: dark
-      ? {'Finalizado':'#7DCB8F','A receber':'#8AB4F8','Pendente':'#EBC06A','Cancelado':'#F28B82'}
+      ? {'Finalizado':'#3FB950','A receber':'#58A6FF','Pendente':'#D29922','Cancelado':'#F85149'}
       : {'Finalizado':'#6AAA6A','A receber':'#4A8FC0','Pendente':'#E6C84A','Cancelado':'#D9534F'},
-    other: dark ? '#4A4044' : '#E6D2BA',
+    other: dark ? '#30363D' : '#E6D2BA',
   };
 }
 

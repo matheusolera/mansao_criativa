@@ -326,40 +326,47 @@ h1.page-title { font-family: var(--font-display); font-size: 2.4rem; font-weight
    ════════════════════════════════════════════════════════════ */
 html[data-theme="dark"] {
   color-scheme: dark;
-  /* Superfícies: grafite neutro levemente quente; a elevação vem da luminosidade */
-  --sidebar-bg: #1B1718; --sidebar-text: #F2E8DC;
-  --bg: #131011; --card-bg: #1D191A; --card-border: #312A2C;
-  --row-bg: #1D191A; --row-alt: #211C1E; --row-hover: #2A2426;
-  --inner-bg: #171314;
-  /* Texto em bege claro; rosa só para destaques */
-  --text-dark: #F2E8DC; --text-mid: #A99B91;
-  --accent: #EE8B85; --accent-hover: #D96C6C; --btn-bg: #D96C6C; --btn-text: #FFFFFF;
-  --bg-glass: rgba(19,16,17,.9);
-  --overlay: rgba(0,0,0,.62);
-  --shadow: rgba(0,0,0,.5);
-  --toast-bg: #F2E8DC; --toast-text: #1D191A;
-  --nav-active: rgba(217,108,108,.14);
+  /* Pretos e cinzas no estilo do GitHub; a marca fica no rosa, no logo e nos blocos de destaque */
+  --sidebar-bg: #010409; --sidebar-text: #E6EDF3;
+  --bg: #0D1117; --card-bg: #161B22; --card-border: #30363D;
+  --row-bg: #161B22; --row-alt: #161B22; --row-hover: #1F242C;
+  --inner-bg: #0D1117;
+  --text-dark: #E6EDF3; --text-mid: #8B949E;
+  --accent: #F08B86; --accent-hover: #D96C6C; --btn-bg: #D96C6C; --btn-text: #FFFFFF;
+  --bg-glass: rgba(13,17,23,.9);
+  --overlay: rgba(1,4,9,.7);
+  --shadow: rgba(1,4,9,.6);
+  --toast-bg: #E6EDF3; --toast-text: #0D1117;
+  --nav-active: rgba(177,186,196,.12);
 
-  --ok: #7DCB8F;     --ok-bg: rgba(125,203,143,.12);
-  --warn: #EBC06A;   --warn-bg: rgba(235,192,106,.11); --warn-border: rgba(235,192,106,.35);
-  --danger: #F28B82; --danger-bg: rgba(242,139,130,.12); --danger-border: rgba(242,139,130,.35); --danger-solid: #C62828;
-  --info: #8AB4F8;   --info-bg: rgba(138,180,248,.12);
+  --ok: #3FB950;     --ok-bg: rgba(46,160,67,.15);
+  --warn: #D29922;   --warn-bg: rgba(187,128,9,.15);  --warn-border: rgba(187,128,9,.4);
+  --danger: #F85149; --danger-bg: rgba(248,81,73,.15); --danger-border: rgba(248,81,73,.4); --danger-solid: #DA3633;
+  --info: #58A6FF;   --info-bg: rgba(56,139,253,.15);
 }
-html[data-theme="dark"] .sidebar { border-right: 1px solid var(--card-border); }
-html[data-theme="dark"] .sidebar nav a { color: #CFC2B8; }
-html[data-theme="dark"] .sidebar nav a:hover { color: #F2E8DC; background: rgba(255,255,255,.04); }
-html[data-theme="dark"] .sidebar nav a.active { color: #F2E8DC; background: var(--nav-active); box-shadow: inset 3px 0 0 var(--rosa); }
-html[data-theme="dark"] .menu-toggle { background: #2A2426; }
-html[data-theme="dark"] input::placeholder, html[data-theme="dark"] textarea::placeholder { color: #75685F; }
-html[data-theme="dark"] .btn-secondary:hover { background: rgba(238,139,133,.1); }
-html[data-theme="dark"] .modal, html[data-theme="dark"] .confirm-modal { background: var(--card-bg); }
-html[data-theme="dark"] .modal .form-group input, html[data-theme="dark"] .modal .form-group select, html[data-theme="dark"] .modal .form-group textarea,
-html[data-theme="dark"] .modal .sub-row input, html[data-theme="dark"] .modal .sub-row select { background: var(--inner-bg); }
-/* Blocos rosa grandes (Balanço e login) num rosa mais profundo, que não ofusca no escuro */
-html[data-theme="dark"] .hero-card, html[data-theme="dark"] .login-art { background: linear-gradient(135deg, #B9545A 0%, #8E3D44 100%) !important; box-shadow: 0 12px 32px rgba(0,0,0,.35) !important; }
-html[data-theme="dark"] .theme-toggle { background: rgba(255,255,255,.05); border-color: var(--card-border); color: #CFC2B8; }
-html[data-theme="dark"] .theme-toggle:hover { background: rgba(255,255,255,.09); color: #F2E8DC; }
-html[data-theme="dark"] .theme-toggle.floating { background: var(--card-bg); }
+html[data-theme="dark"] .sidebar { border-right: 1px solid #21262D; }
+html[data-theme="dark"] .sidebar nav a { color: #C9D1D9; font-weight: 500; margin: 1px 10px; padding: 9px 16px; border-radius: 8px; }
+html[data-theme="dark"] .sidebar nav a:hover { color: #E6EDF3; background: rgba(177,186,196,.08); }
+html[data-theme="dark"] .sidebar nav a.active { color: #FFFFFF; font-weight: 600; background: var(--nav-active); box-shadow: inset 3px 0 0 var(--rosa); }
+html[data-theme="dark"] h1.page-title { color: #F5E6D3; }
+html[data-theme="dark"] .data-row:nth-child(even) { background: var(--row-alt); }
+html[data-theme="dark"] .data-row { border-bottom-color: #21262D; }
+html[data-theme="dark"] .data-row:hover { background: var(--row-hover); }
+html[data-theme="dark"] .tbl-header { background: #161B22; border-bottom-color: #30363D; }
+html[data-theme="dark"] .menu-toggle { background: #21262D; }
+html[data-theme="dark"] input::placeholder, html[data-theme="dark"] textarea::placeholder { color: #6E7681; }
+html[data-theme="dark"] .form-group input, html[data-theme="dark"] .form-group select, html[data-theme="dark"] .form-group textarea,
+html[data-theme="dark"] .sub-row input, html[data-theme="dark"] .sub-row select, html[data-theme="dark"] .search-wrap input,
+html[data-theme="dark"] .input-group input, html[data-theme="dark"] .sort-bar select { background: #0D1117; border-color: #30363D; }
+html[data-theme="dark"] .btn-secondary:hover { background: rgba(240,139,134,.1); }
+html[data-theme="dark"] .modal, html[data-theme="dark"] .confirm-modal { background: #161B22; border-color: #30363D; }
+html[data-theme="dark"] .page-btn { background: #21262D; border-color: #30363D; }
+html[data-theme="dark"] .page-btn:hover { background: #30363D; }
+/* Blocos rosa grandes (Balanço e login): rosa da marca, um pouco mais fechado */
+html[data-theme="dark"] .hero-card, html[data-theme="dark"] .login-art { background: linear-gradient(135deg, #C65F62 0%, #94414A 100%) !important; box-shadow: none !important; border: 1px solid rgba(255,255,255,.06); }
+html[data-theme="dark"] .theme-toggle { background: #21262D; border-color: #30363D; color: #C9D1D9; font-weight: 500; }
+html[data-theme="dark"] .theme-toggle:hover { background: #30363D; color: #E6EDF3; }
+html[data-theme="dark"] .theme-toggle.floating { background: #21262D; }
 
 /* ── BOTÃO DE TEMA ── */
 .theme-toggle { display: flex; align-items: center; gap: 10px; margin: auto 16px 8px; padding: 9px 14px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); border-radius: 50px; color: var(--sidebar-text); font-family: var(--font-body); font-size: .86rem; font-weight: 600; cursor: pointer; transition: background .15s; }

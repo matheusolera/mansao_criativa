@@ -29,7 +29,7 @@
 
   <div class="toolbar">
     <div class="search-wrap">
-      <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="#946748" stroke-width="1.8"/><path d="M10.5 10.5L14 14" stroke="#946748" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke-width="1.8" style="stroke:var(--text-mid)"/><path d="M10.5 10.5L14 14" stroke-width="1.8" stroke-linecap="round" style="stroke:var(--text-mid)"/></svg>
       <input type="text" id="searchInput" placeholder="Buscar por nº, cliente ou status…" oninput="filterData()"/>
     </div>
     <button class="btn" onclick="openNewModal()">
@@ -319,7 +319,7 @@ function render() {
         const L = calcularLucroPedido(o, cached);
         const avisoIncompleto = L.incompleto
           ? `<div style="margin-top:10px;padding:8px 12px;background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:8px;font-size:.78rem;color:var(--warn);display:flex;align-items:center;gap:8px">
-               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="flex-shrink:0"><path d="M8 1L15 14H1L8 1Z" stroke="#856404" stroke-width="1.6" stroke-linejoin="round" fill="#fff3cd"/><path d="M8 6v3.5M8 11.5v.5" stroke="#856404" stroke-width="1.6" stroke-linecap="round"/></svg>
+               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="flex-shrink:0"><path d="M8 1L15 14H1L8 1Z" stroke-width="1.6" stroke-linejoin="round" style="stroke:var(--warn);fill:var(--warn-bg)"/><path d="M8 6v3.5M8 11.5v.5" stroke-width="1.6" stroke-linecap="round" style="stroke:var(--warn)"/></svg>
                <span>Lucro parcial: ${!o.data_recebimento ? 'pedido sem data de recebimento' : 'parâmetros financeiros do mês não configurados'}. Componentes ausentes contam como 0%.</span>
              </div>`
           : '';
@@ -355,7 +355,7 @@ function render() {
       <div class="data-row tbl-pedidos">
         <span class="left toggle-span" data-label="Detalhes">
           <button class="toggle-btn ${isExp ? 'open' : ''}" onclick="toggleExp(${o.id_pedido})">
-            <svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" stroke="#8B5E3C" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+            <svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" stroke-width="2" stroke-linecap="round" fill="none" style="stroke:var(--text-dark)"/></svg>
           </button>
         </span>
         <span class="id-cell" data-label="Nº Pedido">#${o.id_pedido}</span>
@@ -373,8 +373,8 @@ function render() {
           </select>
         </span>
         <span class="row-actions">
-          <button class="btn-icon btn-edit-icon" onclick="openEdit(${o.id_pedido})" title="Editar"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M9.5 2.5L11.5 4.5L5 11H3v-2L9.5 2.5Z" stroke="#856404" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
-          <button class="btn-icon btn-del-icon" onclick="openDel(${o.id_pedido})" title="Excluir"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 4h9M5.5 4V2.5h3V4M6 6.5v4M8 6.5v4M3.5 4l.5 8h6l.5-8" stroke="#b71c1c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="btn-icon btn-edit-icon" onclick="openEdit(${o.id_pedido})" title="Editar"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M9.5 2.5L11.5 4.5L5 11H3v-2L9.5 2.5Z" stroke-width="1.8" stroke-linejoin="round" style="stroke:var(--warn)"/></svg></button>
+          <button class="btn-icon btn-del-icon" onclick="openDel(${o.id_pedido})" title="Excluir"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 4h9M5.5 4V2.5h3V4M6 6.5v4M8 6.5v4M3.5 4l.5 8h6l.5-8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--danger)"/></svg></button>
         </span>
       </div>
       ${expHtml}
