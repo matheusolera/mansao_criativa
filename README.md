@@ -34,7 +34,7 @@ Sistema web de gestão para uma empresa de itens personalizados. Cobre o ciclo c
 | `financeiro.html` | Parâmetros financeiros por mês + calculadora de preço de venda. |
 | `shared.js` | Núcleo compartilhado: config Supabase, auth, REST, helpers de formatação, mês contábil e paginação. |
 | `style.css` | Folha de estilos unificada de todas as telas. |
-| `img/logo.png` | Logo (referenciada como `img/logo.png`, 150×80px). |
+| `img/logo.png` | Logo principal (versão bege, para fundo rosa), exibido com 130px de largura. |
 
 ### Padrão de cada página protegida
 
@@ -620,8 +620,21 @@ Tratamento de erros embutido: `401` limpa a sessão e redireciona ao login; dema
 
 ## 7. Front-end: Padrões de UI
 
-- **Paleta:** sidebar rose `#C0544E`, fundo creme `#F7F0E8`, cards bege `#EDE0D0`, texto `#5C2E28`. Definidas como CSS vars no `:root` do `style.css`.
-- **Fontes:** títulos em *Rachelna* (`--font-display`, via cdnfonts), corpo em *Bree Serif* (`--font-body`).
+- **Identidade visual:** segue o Guia da Marca 2026 da Mansão Criativa. As cores ficam como CSS vars no `:root` do `style.css`:
+
+  | Cor | Hex | Uso no sistema |
+  |-----|-----|----------------|
+  | Bege claro (`--bege`) | `#F5E6D3` | fundo principal |
+  | Rosa queimado (`--rosa`) | `#D96C6C` | sidebar, botões e destaques |
+  | Coral (`--coral`) | `#FF7A5C` | destaques secundários |
+  | Amarelo mostarda (`--mostarda`) | `#E6B85C` | promoções e avisos especiais |
+  | Marrom suave (`--marrom`) | `#8B5E3C` | títulos e textos |
+  | Branco quente (`--branco-quente`) | `#FDF6EE` | cartões, tabelas e campos |
+
+  Texto sempre em marrom sobre fundos claros; sobre rosa ou coral, texto bege ou branco quente.
+- **Fontes:** *Segoe UI* (`--font-display` e `--font-body`) em regular ou negrito, nunca light/thin. *Segoe Script* (`--font-script`) só em frases emocionais curtas, como a da tela de login. Fora do Windows, o navegador usa a fonte equivalente do sistema.
+- **Tema escuro:** botão "Tema escuro / Tema claro" no fim do menu lateral (no login, no canto superior direito). A escolha fica salva no navegador (`localStorage`, chave `mc_theme`); sem escolha salva, segue o tema do sistema. O tema é o atributo `data-theme="dark"` no `<html>`, que troca as variáveis de cor no bloco `html[data-theme="dark"]` do `style.css`. Um script curto no `<head>` de cada página aplica o tema antes de desenhar a tela, e `shared.js` cria o botão (`setupThemeToggle()`). Cores de estado (`--ok`, `--warn`, `--danger`, `--info` e seus `-bg`) também mudam com o tema; use essas variáveis em vez de cores fixas. Os gráficos de Relatórios leem as cores com `themeColor()` e se redesenham no evento `themechange`.
+- **Logo:** `img/logo.png` é a versão principal bege com raios mostarda, para fundo rosa (sidebar e login).
 - **Tabelas:** classe base `.data-row` / `.tbl-header` + um modificador de grid por página (`.tbl-pedidos`, `.tbl-clientes`, `.tbl-insumos`, `.tbl-produtos`, `.tbl-fornec`, `.tbl-compras`).
 - **Componentes comuns:** modais de cadastro/edição, modal de confirmação de exclusão, toast de feedback, barra de loading no topo, paginação de 15 itens/página.
 - **Telas expansíveis** (pedidos, insumos, compras): linha principal `.data-row` dentro de `.order-block`, com `.expand-section` que abre/fecha mostrando detalhes (itens do pedido, fornecedores do insumo, itens da compra).

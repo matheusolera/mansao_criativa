@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Insumos – Casa Personalizada</title>
-  <link rel="stylesheet" href="style.css"/>
+  <title>Insumos – Mansão Criativa</title>
+  <link rel="stylesheet" href="style.css?v=3"/>
+  <script>try{var t=localStorage.getItem('mc_theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
 </head>
 <body>
 <div class="loading-bar" id="loadingBar"></div>
 <aside class="sidebar">
-  <div class="logo-svg-wrap"><img src="img/logo.png" alt="Logo" style="width:150px;height:80px;object-fit:contain;"/></div>
+  <div class="logo-svg-wrap"><img src="img/logo.png?v=2" alt="Mansão Criativa"/></div>
   <nav>
     <a href="relatorio.html">Relatórios</a>
     <a href="pedidos.html">Pedidos</a>
@@ -27,7 +28,7 @@
   <h1 class="page-title">Insumos</h1>
   <div class="toolbar">
     <div class="search-wrap">
-      <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="#7A4A40" stroke-width="1.8"/><path d="M10.5 10.5L14 14" stroke="#7A4A40" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke-width="1.8" style="stroke:var(--text-mid)"/><path d="M10.5 10.5L14 14" stroke-width="1.8" stroke-linecap="round" style="stroke:var(--text-mid)"/></svg>
       <input type="text" id="searchInput" placeholder="Buscar insumo…" oninput="filterData()"/>
     </div>
     <button class="btn" onclick="openNewModal()">
@@ -96,7 +97,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="shared.js"></script>
+<script src="shared.js?v=3"></script>
 <script>
 if (!requireAuth()) throw new Error("redirect");
 
@@ -195,7 +196,7 @@ function render() {
       <div class="data-row tbl-insumos">
         <span class="id-cell" data-label="ID" style="display:flex;align-items:center;gap:6px">
           <button class="toggle-btn ${isExp ? 'open' : ''}" onclick="toggleExp(${r.id_insumo})">
-            <svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" stroke="#5C2E28" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+            <svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" stroke-width="2" stroke-linecap="round" fill="none" style="stroke:var(--text-dark)"/></svg>
           </button>
           #${r.id_insumo}
         </span>
@@ -203,8 +204,8 @@ function render() {
         <span data-label="Quantidade">${r.quantidade ?? '—'}</span>
         <span data-label="Produtos">${prods.length} produto${prods.length !== 1 ? 's' : ''}</span>
         <span class="row-actions">
-          <button class="btn-icon btn-edit-icon" onclick="openEdit(${r.id_insumo})" title="Editar"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M9.5 2.5L11.5 4.5L5 11H3v-2L9.5 2.5Z" stroke="#856404" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
-          <button class="btn-icon btn-del-icon" onclick="openDel(${r.id_insumo})" title="Excluir"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 4h9M5.5 4V2.5h3V4M6 6.5v4M8 6.5v4M3.5 4l.5 8h6l.5-8" stroke="#b71c1c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="btn-icon btn-edit-icon" onclick="openEdit(${r.id_insumo})" title="Editar"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M9.5 2.5L11.5 4.5L5 11H3v-2L9.5 2.5Z" stroke-width="1.8" stroke-linejoin="round" style="stroke:var(--warn)"/></svg></button>
+          <button class="btn-icon btn-del-icon" onclick="openDel(${r.id_insumo})" title="Excluir"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 4h9M5.5 4V2.5h3V4M6 6.5v4M8 6.5v4M3.5 4l.5 8h6l.5-8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--danger)"/></svg></button>
         </span>
       </div>
       ${expHtml}

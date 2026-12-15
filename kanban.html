@@ -3,45 +3,46 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Kanban – Casa Personalizada</title>
-  <link rel="stylesheet" href="style.css"/>
+  <title>Kanban – Mansão Criativa</title>
+  <link rel="stylesheet" href="style.css?v=3"/>
+  <script>try{var t=localStorage.getItem('mc_theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
   <style>
     /* ── KANBAN ── */
     .kanban-board { display: flex; gap: 12px; align-items: flex-start; }
     .kanban-col { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 14px; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; max-height: calc(100vh - 190px); }
     .kanban-col-header { padding: 11px 12px; border-bottom: 2px solid var(--card-border); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .kanban-col-title { font-family: var(--font-display); font-size: .98rem; color: var(--text-dark); letter-spacing: .01em; display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .kanban-col-title { font-family: var(--font-display); font-weight: 700; font-size: .98rem; color: var(--text-dark); letter-spacing: .01em; display: flex; align-items: center; gap: 6px; min-width: 0; }
     .kanban-col-title span:not(.kanban-col-dot) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .kanban-col-count { font-family: var(--font-body); font-size: .72rem; color: var(--text-mid); background: var(--inner-bg); border-radius: 20px; padding: 2px 8px; flex-shrink: 0; }
     .kanban-col-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
     .col-novo       .kanban-col-dot { background: #6b7db3; }
     .col-a-fazer    .kanban-col-dot { background: #c79c00; }
-    .col-fazendo    .kanban-col-dot { background: #1565c0; }
-    .col-bloqueado  .kanban-col-dot { background: #b71c1c; }
-    .col-finalizado .kanban-col-dot { background: #2e7d32; }
+    .col-fazendo    .kanban-col-dot { background: var(--info); }
+    .col-bloqueado  .kanban-col-dot { background: var(--danger); }
+    .col-finalizado .kanban-col-dot { background: var(--ok); }
 
     .kanban-cards { padding: 10px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex: 1; min-height: 50px; transition: background .15s; }
-    .kanban-cards.drag-over { background: rgba(192,84,78,.06); }
+    .kanban-cards.drag-over { background: rgba(217,108,108,.06); }
 
     .kb-card { background: var(--inner-bg); border: 1.5px solid var(--card-border); border-radius: 10px; padding: 9px 10px; cursor: grab; transition: box-shadow .15s, transform .1s, border-color .15s; position: relative; touch-action: none; }
-    .kb-card:hover { border-color: var(--accent); box-shadow: 0 4px 12px rgba(92,46,40,.1); }
+    .kb-card:hover { border-color: var(--accent); box-shadow: 0 4px 12px rgba(139,94,60,.1); }
     .kb-card:active { cursor: grabbing; }
     .kb-card-nome { font-family: var(--font-body); font-weight: 600; font-size: .86rem; color: var(--text-dark); margin-bottom: 7px; line-height: 1.3; }
     .kb-card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .kb-prio { font-family: var(--font-body); font-size: .66rem; padding: 2px 7px; border-radius: 20px; font-weight: 600; }
-    .kb-prio.baixa   { background: #e3f0e3; color: #2e7d32; }
-    .kb-prio.media   { background: #e3ecf7; color: #1565c0; }
-    .kb-prio.alta    { background: #fbeecf; color: #b07d00; }
-    .kb-prio.urgente { background: #fbe0e0; color: #b71c1c; }
+    .kb-prio.baixa   { background: var(--ok-bg); color: var(--ok); }
+    .kb-prio.media   { background: var(--info-bg); color: var(--info); }
+    .kb-prio.alta    { background: var(--warn-bg); color: var(--warn); }
+    .kb-prio.urgente { background: var(--danger-bg); color: var(--danger); }
     .kb-horas { font-family: var(--font-body); font-size: .7rem; color: var(--text-mid); display: inline-flex; align-items: center; gap: 3px; }
     .kb-resp { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; }
     .kb-resp-avatar { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-family: var(--font-body); font-size: .66rem; display: flex; align-items: center; justify-content: center; font-weight: 600; flex-shrink: 0; }
     .kb-resp-nome { font-family: var(--font-body); font-size: .7rem; color: var(--text-mid); }
 
     /* Card sendo arrastado (fantasma pendurado no mouse) */
-    .kb-card.dragging-ghost { position: fixed; z-index: 999; pointer-events: none; box-shadow: 0 12px 30px rgba(92,46,40,.28); transform: rotate(2deg) scale(1.02); opacity: .95; border-color: var(--accent); }
+    .kb-card.dragging-ghost { position: fixed; z-index: 999; pointer-events: none; box-shadow: 0 12px 30px rgba(139,94,60,.28); transform: rotate(2deg) scale(1.02); opacity: .95; border-color: var(--accent); }
     /* Espaço vazio deixado no lugar do card que está sendo arrastado */
-    .kb-card.placeholder { background: rgba(192,135,122,.12); border: 1.5px dashed var(--card-border); box-shadow: none; }
+    .kb-card.placeholder { background: rgba(185,140,100,.12); border: 1.5px dashed var(--card-border); box-shadow: none; }
     .kb-card.placeholder * { visibility: hidden; }
 
     .kb-add-btn { background: none; border: 1.5px dashed var(--card-border); border-radius: 9px; padding: 8px; color: var(--text-mid); font-family: var(--font-body); font-size: .78rem; cursor: pointer; transition: background .14s, color .14s; margin: 0 10px 10px; }
@@ -64,7 +65,7 @@
 <body>
 <div class="loading-bar" id="loadingBar"></div>
 <aside class="sidebar">
-  <div class="logo-svg-wrap"><img src="img/logo.png" alt="Logo" style="width:150px;height:80px;object-fit:contain;"/></div>
+  <div class="logo-svg-wrap"><img src="img/logo.png?v=2" alt="Mansão Criativa"/></div>
   <nav>
     <a href="relatorio.html">Relatórios</a>
     <a href="pedidos.html">Pedidos</a>
@@ -148,7 +149,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="shared.js"></script>
+<script src="shared.js?v=3"></script>
 <script>
 if (!requireAuth()) throw new Error("redirect");
 

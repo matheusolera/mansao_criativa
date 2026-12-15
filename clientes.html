@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Clientes – Casa Personalizada</title>
-  <link rel="stylesheet" href="style.css"/>
+  <title>Clientes – Mansão Criativa</title>
+  <link rel="stylesheet" href="style.css?v=3"/>
+  <script>try{var t=localStorage.getItem('mc_theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
 </head>
 <body>
 <div class="loading-bar" id="loadingBar"></div>
 <aside class="sidebar">
-  <div class="logo-svg-wrap"><img src="img/logo.png" alt="Logo" style="width:150px;height:80px;object-fit:contain;"/></div>
+  <div class="logo-svg-wrap"><img src="img/logo.png?v=2" alt="Mansão Criativa"/></div>
   <nav>
     <a href="relatorio.html">Relatórios</a>
     <a href="pedidos.html">Pedidos</a>
@@ -27,7 +28,7 @@
   <h1 class="page-title">Clientes</h1>
   <div class="toolbar">
     <div class="search-wrap">
-      <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="#7A4A40" stroke-width="1.8"/><path d="M10.5 10.5L14 14" stroke="#7A4A40" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke-width="1.8" style="stroke:var(--text-mid)"/><path d="M10.5 10.5L14 14" stroke-width="1.8" stroke-linecap="round" style="stroke:var(--text-mid)"/></svg>
       <input type="text" id="searchInput" placeholder="Buscar por nome, e-mail ou telefone…" oninput="filterData()"/>
     </div>
     <button class="btn" onclick="openNewModal()">
@@ -92,7 +93,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="shared.js"></script>
+<script src="shared.js?v=3"></script>
 <script>
 if (!requireAuth()) throw new Error("redirect");
 
@@ -171,8 +172,8 @@ function render() {
       <span data-label="Telefone">${c.telefone || '—'}</span>
       <span data-label="Observação" title="${c.observacao || ''}">${c.observacao ? c.observacao.substring(0,40) + (c.observacao.length > 40 ? '…' : '') : '—'}</span>
       <span class="row-actions">
-        <button class="btn-icon btn-edit-icon" onclick="openEdit(${c.id_cliente})" title="Editar"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M9.5 2.5L11.5 4.5L5 11H3v-2L9.5 2.5Z" stroke="#856404" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
-        <button class="btn-icon btn-del-icon" onclick="openDel(${c.id_cliente})" title="Excluir"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 4h9M5.5 4V2.5h3V4M6 6.5v4M8 6.5v4M3.5 4l.5 8h6l.5-8" stroke="#b71c1c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="btn-icon btn-edit-icon" onclick="openEdit(${c.id_cliente})" title="Editar"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M9.5 2.5L11.5 4.5L5 11H3v-2L9.5 2.5Z" stroke-width="1.8" stroke-linejoin="round" style="stroke:var(--warn)"/></svg></button>
+        <button class="btn-icon btn-del-icon" onclick="openDel(${c.id_cliente})" title="Excluir"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 4h9M5.5 4V2.5h3V4M6 6.5v4M8 6.5v4M3.5 4l.5 8h6l.5-8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--danger)"/></svg></button>
       </span>
     </div>`).join('');
   buildPagination('pagination', currentPage, filtered.length, PAGE, 'goPage');

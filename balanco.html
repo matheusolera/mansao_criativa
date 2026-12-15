@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Balanço Mensal – Casa Personalizada</title>
-  <link rel="stylesheet" href="style.css"/>
+  <title>Balanço Mensal – Mansão Criativa</title>
+  <link rel="stylesheet" href="style.css?v=3"/>
+  <script>try{var t=localStorage.getItem('mc_theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
   <style>
     .month-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; flex-wrap: wrap; }
     .month-bar label { font-family: var(--font-body); font-size: .9rem; color: var(--text-mid); }
@@ -12,35 +13,35 @@
     .month-bar input[type=month]:focus { border-color: var(--accent); }
 
     /* HERO CARD - Capital disponível */
-    .hero-card { background: linear-gradient(135deg, #C0544E 0%, #a3433d 100%); border-radius: 22px; padding: 36px 44px; color: #fff; margin-bottom: 24px; box-shadow: 0 12px 32px rgba(192,84,78,.18); position: relative; overflow: hidden; }
+    .hero-card { background: linear-gradient(135deg, #D96C6C 0%, #C05858 100%); border-radius: 22px; padding: 36px 44px; color: #fff; margin-bottom: 24px; box-shadow: 0 12px 32px rgba(217,108,108,.18); position: relative; overflow: hidden; }
     .hero-card::before { content: ''; position: absolute; top: -40px; right: -40px; width: 220px; height: 220px; background: rgba(255,255,255,.08); border-radius: 50%; }
     .hero-card::after { content: ''; position: absolute; bottom: -60px; left: -30px; width: 160px; height: 160px; background: rgba(255,255,255,.05); border-radius: 50%; }
     .hero-card .label { font-family: var(--font-body); font-size: .9rem; opacity: .9; margin-bottom: 8px; position: relative; }
-    .hero-card .value { font-family: var(--font-display); font-size: 3.4rem; letter-spacing: .02em; position: relative; line-height: 1.1; }
+    .hero-card .value { font-family: var(--font-display); font-weight: 700; font-size: 3.4rem; letter-spacing: .02em; position: relative; line-height: 1.1; }
     .hero-card .formula { font-family: var(--font-body); font-size: .82rem; opacity: .82; margin-top: 12px; position: relative; }
 
     /* BUDGET CARD - Orçamento do mês */
     .budget-card { background: var(--card-bg); border-radius: 18px; border: 2px solid var(--card-border); padding: 22px 28px; margin-bottom: 32px; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1.2fr; gap: 18px; align-items: center; }
-    .budget-title { font-family: var(--font-display); font-size: 1.1rem; color: var(--text-dark); letter-spacing: .02em; }
+    .budget-title { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; color: var(--text-dark); letter-spacing: .02em; }
     .budget-title small { display: block; font-family: var(--font-body); font-size: .74rem; color: var(--text-mid); margin-top: 4px; font-weight: 400; }
     .budget-item { text-align: center; }
     .budget-item .b-label { font-family: var(--font-body); font-size: .72rem; color: var(--text-mid); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
-    .budget-item .b-value { font-family: var(--font-display); font-size: 1.4rem; color: var(--text-dark); letter-spacing: .01em; }
+    .budget-item .b-value { font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; color: var(--text-dark); letter-spacing: .01em; }
     .budget-item .b-sub { font-family: var(--font-body); font-size: .68rem; color: var(--text-mid); margin-top: 4px; line-height: 1.3; }
-    .budget-item.disponivel .b-value { color: #1565c0; }
-    .budget-item.gasto    .b-value { color: #b71c1c; }
-    .budget-item.saldo    .b-value { color: #7A4A40; }
+    .budget-item.disponivel .b-value { color: var(--info); }
+    .budget-item.gasto    .b-value { color: var(--danger); }
+    .budget-item.saldo    .b-value { color: var(--text-mid); }
     .btn-fundos { margin-top: 8px; background: none; border: 1.5px solid var(--card-border); color: var(--text-mid); border-radius: 50px; padding: 4px 12px; font-family: var(--font-body); font-size: .72rem; cursor: pointer; transition: background .14s, color .14s, border-color .14s; }
     .btn-fundos:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
     .budget-item.podegastar { background: var(--inner-bg); border-radius: 12px; padding: 10px 12px; }
-    .budget-item.podegastar .b-value { color: #2e7d32; font-size: 1.6rem; }
-    .budget-item.podegastar.exceeded .b-value { color: #b71c1c; }
+    .budget-item.podegastar .b-value { color: var(--ok); font-size: 1.6rem; }
+    .budget-item.podegastar.exceeded .b-value { color: var(--danger); }
     .budget-bar { grid-column: 1/-1; height: 8px; background: var(--inner-bg); border-radius: 8px; overflow: hidden; position: relative; }
-    .budget-bar .fill { height: 100%; background: linear-gradient(90deg, #6aaa6a, #2e7d32); transition: width .4s; }
+    .budget-bar .fill { height: 100%; background: linear-gradient(90deg, #6aaa6a, var(--ok)); transition: width .4s; }
     .budget-bar .fill.warn { background: linear-gradient(90deg, #e6c84a, #c79c00); }
-    .budget-bar .fill.exceeded { background: linear-gradient(90deg, #e09090, #b71c1c); }
-    .budget-warning { grid-column: 1/-1; display: flex; align-items: center; gap: 10px; background: #fff8e1; border: 1px solid #f0d878; border-radius: 10px; padding: 10px 14px; font-family: var(--font-body); font-size: .84rem; color: #856404; }
-    .budget-warning.danger { background: #fde8e8; border-color: #f5c0c0; color: #b71c1c; }
+    .budget-bar .fill.exceeded { background: linear-gradient(90deg, #e09090, var(--danger)); }
+    .budget-warning { grid-column: 1/-1; display: flex; align-items: center; gap: 10px; background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 10px; padding: 10px 14px; font-family: var(--font-body); font-size: .84rem; color: var(--warn); }
+    .budget-warning.danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
     .budget-warning svg { flex-shrink: 0; }
     .budget-warning a { color: inherit; text-decoration: underline; font-weight: 700; }
 
@@ -68,30 +69,30 @@
     .kpi-card { background: var(--card-bg); border-radius: 16px; border: 2px solid var(--card-border); padding: 22px 24px; text-align: left; position: relative; transition: transform .15s; }
     .kpi-card:hover { transform: translateY(-2px); }
     .kpi-label { font-family: var(--font-body); font-size: .78rem; color: var(--text-mid); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .05em; }
-    .kpi-value { font-family: var(--font-display); font-size: 1.8rem; color: var(--text-dark); letter-spacing: .01em; line-height: 1.1; }
+    .kpi-value { font-family: var(--font-display); font-weight: 700; font-size: 1.8rem; color: var(--text-dark); letter-spacing: .01em; line-height: 1.1; }
     .kpi-sub { font-family: var(--font-body); font-size: .76rem; color: var(--text-mid); margin-top: 6px; }
-    .kpi-transfer { font-family: var(--font-body); font-size: .74rem; color: #2e7d32; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--card-border); }
+    .kpi-transfer { font-family: var(--font-body); font-size: .74rem; color: var(--ok); margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--card-border); }
     .ap-tag { display: inline-block; padding: 1px 8px; border-radius: 20px; font-size: .68rem; font-family: var(--font-body); margin-left: 4px; }
-    .ap-tag.manual { background: #e3f0fb; color: #1565c0; }
-    .ap-tag.lucro  { background: #d4edd4; color: #2e7d32; }
-    .kpi-card.income .kpi-value { color: #2e7d32; }
-    .kpi-card.expense .kpi-value { color: #b71c1c; }
-    .kpi-card.profit-pos .kpi-value { color: #2e7d32; }
-    .kpi-card.profit-neg .kpi-value { color: #b71c1c; }
+    .ap-tag.manual { background: var(--info-bg); color: var(--info); }
+    .ap-tag.lucro  { background: var(--ok-bg); color: var(--ok); }
+    .kpi-card.income .kpi-value { color: var(--ok); }
+    .kpi-card.expense .kpi-value { color: var(--danger); }
+    .kpi-card.profit-pos .kpi-value { color: var(--ok); }
+    .kpi-card.profit-neg .kpi-value { color: var(--danger); }
     .kpi-card.neutral .kpi-value { color: var(--text-dark); }
 
     /* Section box */
     .section { background: var(--card-bg); border-radius: 18px; border: 2px solid var(--card-border); padding: 26px 32px; margin-bottom: 24px; }
-    .section h2 { font-family: var(--font-display); font-size: 1.35rem; color: var(--text-dark); margin-bottom: 20px; letter-spacing: .02em; display: flex; justify-content: space-between; align-items: baseline; }
+    .section h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; color: var(--text-dark); margin-bottom: 20px; letter-spacing: .02em; display: flex; justify-content: space-between; align-items: baseline; }
     .section h2 .total { font-family: var(--font-body); font-size: .95rem; color: var(--text-mid); }
     .section h2 .total b { color: var(--accent); font-size: 1.1rem; }
-    .breakdown-row { display: grid; grid-template-columns: 1fr 140px; padding: 9px 0; border-bottom: 1px solid rgba(192,135,122,.2); align-items: center; }
+    .breakdown-row { display: grid; grid-template-columns: 1fr 140px; padding: 9px 0; border-bottom: 1px solid rgba(185,140,100,.2); align-items: center; }
     .breakdown-row:last-child { border-bottom: none; }
     .breakdown-row .b-nome { font-family: var(--font-body); font-size: .92rem; color: var(--text-dark); }
     .breakdown-row .b-valor { font-family: var(--font-body); font-size: .92rem; color: var(--text-dark); text-align: right; }
     .breakdown-row.total-row { border-top: 2px solid var(--card-border); border-bottom: none; padding-top: 12px; margin-top: 4px; }
     .breakdown-row.total-row .b-nome,
-    .breakdown-row.total-row .b-valor { font-family: var(--font-display); font-size: 1.05rem; color: var(--accent); }
+    .breakdown-row.total-row .b-valor { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--accent); }
 
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
 
@@ -101,7 +102,7 @@
 <body>
 <div class="loading-bar" id="loadingBar"></div>
 <aside class="sidebar">
-  <div class="logo-svg-wrap"><img src="img/logo.png" alt="Logo" style="width:150px;height:80px;object-fit:contain;"/></div>
+  <div class="logo-svg-wrap"><img src="img/logo.png?v=2" alt="Mansão Criativa"/></div>
   <nav>
     <a href="relatorio.html">Relatórios</a>
     <a href="pedidos.html">Pedidos</a>
@@ -157,7 +158,7 @@
     </div>
     <div class="budget-bar"><div class="fill" id="b-fill" style="width:0%"></div></div>
     <div class="budget-warning" id="b-warning" style="display:none">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1L15 14H1L8 1Z" stroke="#856404" stroke-width="1.6" stroke-linejoin="round" fill="#fff3cd"/><path d="M8 6v3.5M8 11.5v.5" stroke="#856404" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1L15 14H1L8 1Z" stroke-width="1.6" stroke-linejoin="round" style="stroke:var(--warn);fill:var(--warn-bg)"/><path d="M8 6v3.5M8 11.5v.5" stroke-width="1.6" stroke-linecap="round" style="stroke:var(--warn)"/></svg>
       <span id="b-warning-text"></span>
     </div>
   </div>
@@ -246,7 +247,7 @@
       </p>
       <div id="lucro-box" style="background:var(--inner-bg);border-radius:12px;padding:14px 18px;margin-bottom:14px;font-family:var(--font-body);font-size:.9rem;display:flex;justify-content:space-between;align-items:center">
         <span>Lucro operacional de <b id="lt-mes">—</b>:</span>
-        <b id="lt-lucro" style="color:#2e7d32;font-size:1.05rem">R$ 0,00</b>
+        <b id="lt-lucro" style="color:var(--ok);font-size:1.05rem">R$ 0,00</b>
       </div>
       <div class="form-grid">
         <div class="form-group">
@@ -283,7 +284,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="shared.js"></script>
+<script src="shared.js?v=3"></script>
 <script>
 if (!requireAuth()) throw new Error("redirect");
 
@@ -689,7 +690,7 @@ function renderAportes() {
     <div class="sub-row" style="grid-template-columns:110px 1fr 130px 40px;align-items:center">
       <span style="font-family:var(--font-body);font-size:.85rem;color:var(--text-mid)">${fmtDate(a.data_aporte)}</span>
       <span style="font-family:var(--font-body);font-size:.88rem">${a.descricao || '—'}${tag}</span>
-      <span style="font-family:var(--font-body);font-size:.9rem;color:#2e7d32;font-weight:700;text-align:right">R$ ${fmtMoney(a.valor)}</span>
+      <span style="font-family:var(--font-body);font-size:.9rem;color:var(--ok);font-weight:700;text-align:right">R$ ${fmtMoney(a.valor)}</span>
       <button class="btn-remove" onclick="openDelAporte(${a.id_aporte})" title="Excluir">✕</button>
     </div>`;
   }).join('');
