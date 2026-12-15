@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Halftone – Casa Personalizada</title>
+  <title>Halftone – Mansão Criativa</title>
   <link rel="stylesheet" href="style.css"/>
   <style>
     /* ══ Página Halftone ══ */
@@ -24,7 +24,7 @@
     .ht-top .spacer { flex: 1; min-width: 8px; }
     .zoombar { display: inline-flex; align-items: center; gap: 6px; background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 50px; padding: 3px 6px; }
     .zoombar button { width: 30px; height: 30px; border: none; background: transparent; color: var(--accent); font-size: 1.05rem; cursor: pointer; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background .14s; }
-    .zoombar button:hover { background: rgba(192,84,78,.12); }
+    .zoombar button:hover { background: rgba(217,108,108,.12); }
     .zoombar .zoom-val { font-family: var(--font-body); font-size: .8rem; color: var(--text-mid); min-width: 46px; text-align: center; }
 
     /* Corpo: viewer + painel de controles */
@@ -37,8 +37,8 @@
     .viewer { position: relative; height: 64vh; min-height: 380px; background:
         var(--inner-bg);
       background-image:
-        linear-gradient(45deg, rgba(192,135,122,.12) 25%, transparent 25%, transparent 75%, rgba(192,135,122,.12) 75%),
-        linear-gradient(45deg, rgba(192,135,122,.12) 25%, transparent 25%, transparent 75%, rgba(192,135,122,.12) 75%);
+        linear-gradient(45deg, rgba(185,140,100,.12) 25%, transparent 25%, transparent 75%, rgba(185,140,100,.12) 75%),
+        linear-gradient(45deg, rgba(185,140,100,.12) 25%, transparent 25%, transparent 75%, rgba(185,140,100,.12) 75%);
       background-size: 22px 22px; background-position: 0 0, 11px 11px;
       border: 2px solid var(--card-border); border-radius: 16px; overflow: hidden; touch-action: none; cursor: grab; }
     .viewer.panning { cursor: grabbing; }
@@ -49,15 +49,15 @@
 
     /* Divisória do slider Before/After */
     .divider { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: rgba(255,255,255,.9);
-      box-shadow: 0 0 0 1px rgba(92,46,40,.35); transform: translateX(-1px); z-index: 5; cursor: ew-resize; touch-action: none; transition: left .12s ease; }
+      box-shadow: 0 0 0 1px rgba(139,94,60,.35); transform: translateX(-1px); z-index: 5; cursor: ew-resize; touch-action: none; transition: left .12s ease; }
     .divider.dragging { transition: none; }
     .divider-handle { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 40px; height: 40px; border-radius: 50%;
-      background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 12px rgba(92,46,40,.4);
+      background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 12px rgba(139,94,60,.4);
       font-size: 1rem; }
     .divider-handle svg { display: block; }
 
     .cmp-label { position: absolute; bottom: 12px; z-index: 5; font-family: var(--font-body); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase;
-      color: #fff; background: rgba(92,46,40,.72); padding: 4px 12px; border-radius: 50px; pointer-events: none; }
+      color: #fff; background: rgba(139,94,60,.72); padding: 4px 12px; border-radius: 50px; pointer-events: none; }
     .lbl-before { left: 12px; }
     .lbl-after { right: 12px; }
     .cmp-label.hidden { display: none; }
@@ -70,7 +70,7 @@
 
     /* Painel de controles */
     .ctrl-col { background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 16px; padding: 18px 18px 20px; position: sticky; top: 20px; }
-    .ctrl-col h3 { font-family: var(--font-display); font-size: 1.05rem; color: var(--text-dark); margin-bottom: 14px; letter-spacing: .02em; }
+    .ctrl-col h3 { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--text-dark); margin-bottom: 14px; letter-spacing: .02em; }
     .ctrl-group { margin-bottom: 15px; }
     .ctrl-group > label { display: block; font-family: var(--font-body); font-size: .78rem; color: var(--text-mid); margin-bottom: 5px; }
     .ctrl-group select, .ctrl-col select { width: 100%; background: var(--inner-bg); border: 1.5px solid var(--card-border); border-radius: 10px; padding: 9px 12px; font-family: var(--font-body); font-size: .88rem; color: var(--text-dark); outline: none; }
@@ -80,7 +80,7 @@
     .slider-row .slabel { display: flex; justify-content: space-between; font-family: var(--font-body); font-size: .78rem; color: var(--text-mid); margin-bottom: 4px; }
     .slider-row .sval { color: var(--accent); font-weight: 700; }
     input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 4px; background: var(--card-border); outline: none; }
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 17px; height: 17px; border-radius: 50%; background: var(--accent); cursor: pointer; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(92,46,40,.35); }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 17px; height: 17px; border-radius: 50%; background: var(--accent); cursor: pointer; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(139,94,60,.35); }
     input[type=range]::-moz-range-thumb { width: 17px; height: 17px; border-radius: 50%; background: var(--accent); cursor: pointer; border: 2px solid #fff; }
 
     .color-row { display: flex; gap: 10px; }
@@ -107,7 +107,7 @@
     .dl-row select:focus { border-color: var(--accent); }
     .file-hidden { display: none; }
 
-    .busy-pill { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 6; background: rgba(92,46,40,.8); color: #fff; font-family: var(--font-body); font-size: .74rem; padding: 4px 14px; border-radius: 50px; opacity: 0; transition: opacity .15s; pointer-events: none; }
+    .busy-pill { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 6; background: rgba(139,94,60,.8); color: #fff; font-family: var(--font-body); font-size: .74rem; padding: 4px 14px; border-radius: 50px; opacity: 0; transition: opacity .15s; pointer-events: none; }
     .busy-pill.show { opacity: 1; }
 
     @media (max-width: 960px) {
@@ -125,7 +125,7 @@
 <body>
 <div class="loading-bar" id="loadingBar"></div>
 <aside class="sidebar">
-  <div class="logo-svg-wrap"><img src="img/logo.png" alt="Logo" style="width:150px;height:80px;object-fit:contain;"/></div>
+  <div class="logo-svg-wrap"><img src="img/logo.png" alt="Logo" style="width:130px;height:auto;"/></div>
   <nav>
     <a href="relatorio.html">Relatórios</a>
     <a href="pedidos.html">Pedidos</a>
@@ -281,7 +281,7 @@
       </div>
       <div id="removebgOpts" style="display:none; margin:-4px 0 14px; padding:12px; background:var(--inner-bg); border:1.5px solid var(--card-border); border-radius:10px;">
         <div class="color-field"><label>Cor a remover</label>
-          <div class="color-combo"><input type="color" id="c-bgkey" value="#e8d9c8"/><input type="text" id="c-bgkey-hex" maxlength="7" spellcheck="false" placeholder="#RRGGBB"/></div>
+          <div class="color-combo"><input type="color" id="c-bgkey" value="#FBF1E6"/><input type="text" id="c-bgkey-hex" maxlength="7" spellcheck="false" placeholder="#RRGGBB"/></div>
         </div>
         <button class="btn btn-secondary" id="pickBtn" style="width:100%; justify-content:center; margin-top:10px;" title="Clique e depois toque na imagem para capturar a cor">
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M10.5 2.5a2 2 0 0 1 3 3L7 12l-3.5 1L4.5 9.5 10.5 2.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
@@ -842,7 +842,7 @@ refreshHexFields();
 const PRESETS = {
   jornal:    { shape:'circle', cell:7,  scale:100, contrast:115, gamma:1,    angle:15, invert:false, bg:'#ffffff', dot:'#141414' },
   fino:      { shape:'circle', cell:4,  scale:95,  contrast:105, gamma:1,    angle:45, invert:false, bg:'#ffffff', dot:'#222222' },
-  popart:    { shape:'circle', cell:13, scale:130, contrast:120, gamma:0.9,  angle:0,  invert:false, bg:'#fdeecb', dot:'#c0544e' },
+  popart:    { shape:'circle', cell:13, scale:130, contrast:120, gamma:0.9,  angle:0,  invert:false, bg:'#fdeecb', dot:'#D96C6C' },
   blueprint: { shape:'square', cell:8,  scale:110, contrast:110, gamma:1,    angle:0,  invert:true,  bg:'#0d2a4a', dot:'#cfe4ff' },
   riso:      { shape:'circle', cell:9,  scale:115, contrast:110, gamma:1,    angle:30, invert:false, bg:'#f4efe6', dot:'#2e7d6a' },
   linha:     { shape:'line',   cell:6,  scale:120, contrast:120, gamma:1,    angle:45, invert:false, bg:'#ffffff', dot:'#141414' },
@@ -1011,7 +1011,7 @@ function buildDemo() {
   g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#2b2b2b');
   x.fillStyle = g; x.fillRect(0, 0, 900, 620);
   // esferas com sombreado (bom para ver gradação do halftone)
-  const balls = [[230,210,120,'#f2c14e'],[640,180,95,'#c0544e'],[470,430,140,'#4a7d9c'],[760,440,80,'#6a9a6a']];
+  const balls = [[230,210,120,'#f2c14e'],[640,180,95,'#D96C6C'],[470,430,140,'#4a7d9c'],[760,440,80,'#6a9a6a']];
   balls.forEach(([bx,by,br,col]) => {
     const rg = x.createRadialGradient(bx-br*0.35, by-br*0.35, br*0.1, bx, by, br);
     rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.25, col); rg.addColorStop(1, '#111111');

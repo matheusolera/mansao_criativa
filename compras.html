@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Compras – Casa Personalizada</title>
+  <title>Compras – Mansão Criativa</title>
   <link rel="stylesheet" href="style.css"/>
 </head>
 <body>
 <div class="loading-bar" id="loadingBar"></div>
 <aside class="sidebar">
-  <div class="logo-svg-wrap"><img src="img/logo.png" alt="Logo" style="width:150px;height:80px;object-fit:contain;"/></div>
+  <div class="logo-svg-wrap"><img src="img/logo.png" alt="Logo" style="width:130px;height:auto;"/></div>
   <nav>
     <a href="relatorio.html">Relatórios</a>
     <a href="pedidos.html">Pedidos</a>
@@ -28,7 +28,7 @@
 
   <div class="toolbar">
     <div class="search-wrap">
-      <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="#7A4A40" stroke-width="1.8"/><path d="M10.5 10.5L14 14" stroke="#7A4A40" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="#946748" stroke-width="1.8"/><path d="M10.5 10.5L14 14" stroke="#946748" stroke-width="1.8" stroke-linecap="round"/></svg>
       <input type="text" id="searchInput" placeholder="Buscar por fornecedor ou observação…" oninput="filterData()"/>
     </div>
     <button class="btn" onclick="openNewModal()">
@@ -251,7 +251,7 @@ function render() {
       <div class="data-row tbl-compras">
         <span class="left toggle-span" data-label="Detalhes">
           <button class="toggle-btn ${isExp ? 'open' : ''}" onclick="toggleExp(${c.id_compra})">
-            <svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" stroke="#5C2E28" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+            <svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" stroke="#8B5E3C" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
           </button>
         </span>
         <span class="id-cell" data-label="ID">#${c.id_compra}</span>
