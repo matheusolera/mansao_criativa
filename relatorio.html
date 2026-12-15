@@ -62,14 +62,14 @@ let charts = [], reportData = null;
 function chartTheme() {
   const dark = currentTheme() === 'dark';
   return {
-    bar: dark ? '#D96C6C' : '#D96C6C', barBorder: dark ? '#E8807A' : '#C05858',
-    text: themeColor('--text-mid'), grid: dark ? 'rgba(245,230,211,.08)' : 'rgba(185,140,100,.2)',
-    tipBg: dark ? '#F5E6D3' : '#8B5E3C', tipText: dark ? '#3A2522' : '#F5E6D3',
+    bar: dark ? '#E07C78' : '#D96C6C', barBorder: dark ? '#E07C78' : '#C05858',
+    text: themeColor('--text-mid'), grid: dark ? 'rgba(255,255,255,.06)' : 'rgba(185,140,100,.2)',
+    tipBg: dark ? '#F2E8DC' : '#8B5E3C', tipText: dark ? '#1D191A' : '#F5E6D3',
     surface: themeColor('--card-bg'), font: themeColor('--font-body'),
     status: dark
-      ? {'Finalizado':'#7FC98A','A receber':'#7FAEE6','Pendente':'#E6B85C','Cancelado':'#F08A80'}
+      ? {'Finalizado':'#7DCB8F','A receber':'#8AB4F8','Pendente':'#EBC06A','Cancelado':'#F28B82'}
       : {'Finalizado':'#6AAA6A','A receber':'#4A8FC0','Pendente':'#E6C84A','Cancelado':'#D9534F'},
-    other: dark ? '#6B5646' : '#E6D2BA',
+    other: dark ? '#4A4044' : '#E6D2BA',
   };
 }
 

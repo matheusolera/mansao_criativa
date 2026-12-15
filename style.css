@@ -326,28 +326,40 @@ h1.page-title { font-family: var(--font-display); font-size: 2.4rem; font-weight
    ════════════════════════════════════════════════════════════ */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --sidebar-bg: #3A2522; --sidebar-text: #F5E6D3;
-  --bg: #1E1814; --card-bg: #2A211C; --card-border: #45362C;
-  --row-bg: #2E241F; --row-hover: #3A2E27; --row-alt: #2A211C;
-  --text-dark: #F5E6D3; --text-mid: #CDB49B;
-  --accent: #E8807A; --accent-hover: #D96C6C; --btn-bg: #D96C6C; --btn-text: #FFF8F0;
-  --inner-bg: #241C18;
-  --bg-glass: rgba(30,24,20,.92);
-  --overlay: rgba(0,0,0,.6);
-  --shadow: rgba(0,0,0,.45);
-  --toast-bg: #F5E6D3; --toast-text: #3A2522;
-  --nav-active: rgba(217,108,108,.28);
+  /* Superfícies: grafite neutro levemente quente; a elevação vem da luminosidade */
+  --sidebar-bg: #1B1718; --sidebar-text: #F2E8DC;
+  --bg: #131011; --card-bg: #1D191A; --card-border: #312A2C;
+  --row-bg: #1D191A; --row-alt: #211C1E; --row-hover: #2A2426;
+  --inner-bg: #171314;
+  /* Texto em bege claro; rosa só para destaques */
+  --text-dark: #F2E8DC; --text-mid: #A99B91;
+  --accent: #EE8B85; --accent-hover: #D96C6C; --btn-bg: #D96C6C; --btn-text: #FFFFFF;
+  --bg-glass: rgba(19,16,17,.9);
+  --overlay: rgba(0,0,0,.62);
+  --shadow: rgba(0,0,0,.5);
+  --toast-bg: #F2E8DC; --toast-text: #1D191A;
+  --nav-active: rgba(217,108,108,.14);
 
-  --ok: #8BD196;     --ok-bg: rgba(76,175,80,.16);
-  --warn: #E6B85C;   --warn-bg: rgba(230,184,92,.14);  --warn-border: rgba(230,184,92,.45);
-  --danger: #F2928A; --danger-bg: rgba(229,83,75,.16); --danger-border: rgba(229,83,75,.45); --danger-solid: #C62828;
-  --info: #8FBCF2;   --info-bg: rgba(100,150,230,.16);
+  --ok: #7DCB8F;     --ok-bg: rgba(125,203,143,.12);
+  --warn: #EBC06A;   --warn-bg: rgba(235,192,106,.11); --warn-border: rgba(235,192,106,.35);
+  --danger: #F28B82; --danger-bg: rgba(242,139,130,.12); --danger-border: rgba(242,139,130,.35); --danger-solid: #C62828;
+  --info: #8AB4F8;   --info-bg: rgba(138,180,248,.12);
 }
-html[data-theme="dark"] .sidebar { border-right: 1px solid #4A302C; }
-html[data-theme="dark"] .sidebar nav a.active { box-shadow: inset 3px 0 0 var(--rosa); }
-html[data-theme="dark"] .data-row span, html[data-theme="dark"] .mini-row { color: var(--text-dark); }
-html[data-theme="dark"] input::placeholder, html[data-theme="dark"] textarea::placeholder { color: #8F7A66; }
-html[data-theme="dark"] .btn-secondary:hover { background: rgba(232,128,122,.12); }
+html[data-theme="dark"] .sidebar { border-right: 1px solid var(--card-border); }
+html[data-theme="dark"] .sidebar nav a { color: #CFC2B8; }
+html[data-theme="dark"] .sidebar nav a:hover { color: #F2E8DC; background: rgba(255,255,255,.04); }
+html[data-theme="dark"] .sidebar nav a.active { color: #F2E8DC; background: var(--nav-active); box-shadow: inset 3px 0 0 var(--rosa); }
+html[data-theme="dark"] .menu-toggle { background: #2A2426; }
+html[data-theme="dark"] input::placeholder, html[data-theme="dark"] textarea::placeholder { color: #75685F; }
+html[data-theme="dark"] .btn-secondary:hover { background: rgba(238,139,133,.1); }
+html[data-theme="dark"] .modal, html[data-theme="dark"] .confirm-modal { background: var(--card-bg); }
+html[data-theme="dark"] .modal .form-group input, html[data-theme="dark"] .modal .form-group select, html[data-theme="dark"] .modal .form-group textarea,
+html[data-theme="dark"] .modal .sub-row input, html[data-theme="dark"] .modal .sub-row select { background: var(--inner-bg); }
+/* Blocos rosa grandes (Balanço e login) num rosa mais profundo, que não ofusca no escuro */
+html[data-theme="dark"] .hero-card, html[data-theme="dark"] .login-art { background: linear-gradient(135deg, #B9545A 0%, #8E3D44 100%) !important; box-shadow: 0 12px 32px rgba(0,0,0,.35) !important; }
+html[data-theme="dark"] .theme-toggle { background: rgba(255,255,255,.05); border-color: var(--card-border); color: #CFC2B8; }
+html[data-theme="dark"] .theme-toggle:hover { background: rgba(255,255,255,.09); color: #F2E8DC; }
+html[data-theme="dark"] .theme-toggle.floating { background: var(--card-bg); }
 
 /* ── BOTÃO DE TEMA ── */
 .theme-toggle { display: flex; align-items: center; gap: 10px; margin: auto 16px 8px; padding: 9px 14px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); border-radius: 50px; color: var(--sidebar-text); font-family: var(--font-body); font-size: .86rem; font-weight: 600; cursor: pointer; transition: background .15s; }
