@@ -26,7 +26,7 @@ body { font-family: var(--font-body); background: var(--bg); color: var(--text-d
 /* ── SIDEBAR ── */
 .sidebar { width: 210px; min-height: 100vh; background: var(--sidebar-bg); display: flex; flex-direction: column; padding: 24px 0; flex-shrink: 0; }
 .logo-svg-wrap { width: 100%; margin: 0 0 28px 0; display: flex; justify-content: center; padding: 0 16px; }
-.logo-svg-wrap img { max-width: 100%; object-fit: contain; }
+.logo-svg-wrap img { width: 130px; max-width: 100%; height: auto; display: block; }
 .sidebar nav a { display: block; padding: 10px 28px; color: var(--sidebar-text); font-weight: 600; text-decoration: none; font-family: var(--font-body); font-size: .97rem; transition: background .15s; }
 .sidebar nav a:hover, .sidebar nav a.active { background: rgba(255,255,255,.15); }
 
