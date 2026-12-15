@@ -35,7 +35,7 @@ Sistema web de gestão para uma empresa de itens personalizados. Cobre o ciclo c
 | `shared.js` | Núcleo compartilhado: config Supabase, auth, REST, helpers de formatação, mês contábil e paginação. |
 | `style.css` | Folha de estilos unificada de todas as telas. |
 | `img/logo.png` | Logo principal (versão bege, para fundo rosa), exibido com 130px de largura. |
-| `favicon.ico`, `img/favicon-*.png`, `img/apple-touch-icon.png` | Ícone da aba do navegador (lâmpada da marca) e atalho na tela inicial do iPhone/iPad. |
+| `img/favicon.svg`, `favicon.ico`, `img/favicon-*.png`, `img/apple-touch-icon.png` | Ícone da aba (lâmpada da marca, sem fundo). O SVG é vetorizado e fica nítido em qualquer tamanho; os PNG/ICO são gerados dele para navegadores sem suporte a SVG e para o iPhone/iPad. |
 | `img/lampada.png` | Lâmpada bege com raios mostarda, usada no banner do Balanço no tema escuro. |
 
 ### Padrão de cada página protegida
