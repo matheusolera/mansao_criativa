@@ -36,8 +36,6 @@ Sistema web de gestão para uma empresa de itens personalizados. Cobre o ciclo c
 | `style.css` | Folha de estilos unificada de todas as telas. |
 | `img/logo.png` | Logo (referenciada como `img/logo.png`, 150×80px). |
 
-> **Nota de limpeza:** existe um arquivo `login.html` que é uma cópia antiga da tela de login (redireciona para `index.html` após autenticar, em vez de `relatorio.html`). O arquivo de login em uso é o `index.html`. O `login.html` pode ser removido para evitar confusão.
-
 ### Padrão de cada página protegida
 
 ```
@@ -645,7 +643,6 @@ Tratamento de erros embutido: `401` limpa a sessão e redireciona ao login; dema
 ## 9. Pontos de Atenção / Manutenção
 
 - **Sem barra de usuário/logout na UI**: o `shared.js` expõe `logout()`, mas **nenhuma página tem botão que o chame** e não existe barra de usuário na sidebar (versões antigas do README mencionavam uma função `renderUserBar()` que **não existe mais** no código). Para encerrar a sessão hoje, feche a aba (a sessão fica em `sessionStorage`) ou chame `logout()` manualmente. Se quiser um botão de sair, basta ligá-lo a `logout()`.
-- **`login.html` duplicado**: remover, mantendo apenas `index.html` como tela de login.
 - **Estoque manual**: comprar insumos **não** atualiza `insumos.quantidade` automaticamente — o ajuste é manual.
 - **Ambiente de desenvolvimento isolado**: o Supabase só responde a partir do navegador do usuário (o ambiente de geração de código não tem acesso à rede do projeto). Testes de integração devem ser feitos no navegador.
 - **Sessão por aba**: como a sessão fica em `sessionStorage`, fechar a aba exige novo login.
