@@ -362,8 +362,25 @@ html[data-theme="dark"] .btn-secondary:hover { background: rgba(240,139,134,.1);
 html[data-theme="dark"] .modal, html[data-theme="dark"] .confirm-modal { background: #161B22; border-color: #30363D; }
 html[data-theme="dark"] .page-btn { background: #21262D; border-color: #30363D; }
 html[data-theme="dark"] .page-btn:hover { background: #30363D; }
-/* Blocos rosa grandes (Balanço e login): rosa da marca, um pouco mais fechado */
-html[data-theme="dark"] .hero-card, html[data-theme="dark"] .login-art { background: linear-gradient(135deg, #C65F62 0%, #94414A 100%) !important; box-shadow: none !important; border: 1px solid rgba(255,255,255,.06); }
+/* Banners (cartão "Capital disponível" do Balanço e lado esquerdo do login):
+   superfície cinza como o resto, com um brilho rosa no canto e a lâmpada da marca */
+html[data-theme="dark"] .hero-card, html[data-theme="dark"] .login-art {
+  background: radial-gradient(120% 160% at 100% 0%, rgba(217,108,108,.22) 0%, rgba(217,108,108,0) 55%), #161B22 !important;
+  box-shadow: inset 0 3px 0 var(--rosa) !important; border: 1px solid #30363D; color: #E6EDF3;
+}
+html[data-theme="dark"] .login-art { border-width: 0 1px 0 0; box-shadow: inset 3px 0 0 var(--rosa) !important;
+  background: radial-gradient(circle at 0% 0%, rgba(217,108,108,.2) 0%, rgba(217,108,108,0) 62%), #161B22 !important; }
+html[data-theme="dark"] .hero-card::after, html[data-theme="dark"] .login-art::after,
+html[data-theme="dark"] .login-art::before { display: none; }
+html[data-theme="dark"] .hero-card::before {
+  top: 50%; right: 48px; width: 96px; height: 118px; transform: translateY(-50%); border-radius: 0;
+  background: url('img/lampada.png?v=1') center / contain no-repeat; opacity: .95;
+}
+html[data-theme="dark"] .hero-card .label, html[data-theme="dark"] .hero-card .formula { color: #8B949E; opacity: 1; }
+html[data-theme="dark"] .hero-card .value { color: #F5E6D3; }
+html[data-theme="dark"] .login-art .tagline { color: #F5E6D3; }
+html[data-theme="dark"] .login-art .copy { color: #8B949E; opacity: 1; }
+@media (max-width: 820px) { html[data-theme="dark"] .hero-card::before { right: 22px; width: 58px; height: 72px; } }
 html[data-theme="dark"] .theme-toggle { background: #21262D; border-color: #30363D; color: #C9D1D9; font-weight: 500; }
 html[data-theme="dark"] .theme-toggle:hover { background: #30363D; color: #E6EDF3; }
 html[data-theme="dark"] .theme-toggle.floating { background: #21262D; }
