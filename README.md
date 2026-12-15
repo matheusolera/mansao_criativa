@@ -32,22 +32,30 @@ Sistema web de gestão para uma empresa de itens personalizados. Cobre o ciclo c
 | `kanban.html` | Quadro Kanban de tarefas com 5 colunas fixas (status) e drag-and-drop (ver 5.11). |
 | `balanco.html` | Balanço mensal: faturamento, CPV, lucro, orçamento de compras, saldo acumulado e aportes. |
 | `financeiro.html` | Parâmetros financeiros por mês + calculadora de preço de venda. |
-| `shared.js` | Núcleo compartilhado: config Supabase, auth, REST, helpers de formatação, mês contábil e paginação. |
-| `style.css` | Folha de estilos unificada de todas as telas. |
+| `shared.js` | Núcleo compartilhado: config Supabase, auth, REST, helpers de formatação, mês contábil, paginação, menu mobile e botão de tema claro/escuro. |
+| `style.css` | Folha de estilos unificada de todas as telas, com as cores da marca e o tema escuro. |
 | `img/logo.png` | Logo principal (versão bege, para fundo rosa), exibido com 130px de largura. |
-| `img/favicon.svg`, `favicon.ico`, `img/favicon-*.png`, `img/apple-touch-icon.png` | Ícone da aba (lâmpada da marca, sem fundo). O SVG é vetorizado e fica nítido em qualquer tamanho; os PNG/ICO são gerados dele para navegadores sem suporte a SVG e para o iPhone/iPad. |
+| `img/favicon.svg`, `favicon.ico`, `img/favicon-192.png`, `img/apple-touch-icon.png` | Ícone da aba (lâmpada da marca, sem fundo). O SVG é vetorizado e fica nítido em qualquer tamanho; os PNG/ICO são gerados dele para navegadores sem suporte a SVG e para o iPhone/iPad. |
 | `img/lampada.png` | Lâmpada bege com raios mostarda, usada no banner do Balanço no tema escuro. |
 
 ### Padrão de cada página protegida
 
 ```
-1. <link rel="stylesheet" href="style.css">
-2. <script src="shared.js"></script>
-3. No topo do script da página:
+No <head>:
+1. Ícones da aba (favicon.ico, img/favicon.svg, img/favicon-192.png, img/apple-touch-icon.png).
+2. <link rel="stylesheet" href="style.css?v=N">
+3. Script curto que aplica o tema escuro salvo antes de desenhar a tela
+   (lê localStorage 'mc_theme'; copie de qualquer página existente).
+
+No fim do <body>:
+4. <script src="shared.js?v=N"></script>
+5. No topo do script da página:
      if (!requireAuth()) throw new Error("redirect");
-4. Funções loadAll() / render() / filterData() / openModal() etc.
-5. Chamada inicial de carregamento no fim do script.
+6. Funções loadAll() / render() / filterData() / openModal() etc.
+7. Chamada inicial de carregamento no fim do script.
 ```
+
+O `?v=N` nos arquivos é a "versão" para o navegador não usar uma cópia antiga em cache (ver seção 10). O menu mobile e o botão de tema são criados automaticamente pelo `shared.js`; a página não precisa fazer nada.
 
 ---
 
@@ -636,7 +644,21 @@ Tratamento de erros embutido: `401` limpa a sessão e redireciona ao login; dema
   Texto sempre em marrom sobre fundos claros; sobre rosa ou coral, texto bege ou branco quente.
 - **Fontes:** *Segoe UI* (`--font-display` e `--font-body`) em regular ou negrito, nunca light/thin. *Segoe Script* (`--font-script`) só em frases emocionais curtas, como a da tela de login. Fora do Windows, o navegador usa a fonte equivalente do sistema.
 - **Tema escuro:** botão "Tema escuro / Tema claro" no fim do menu lateral (no login, no canto superior direito). A escolha fica salva no navegador (`localStorage`, chave `mc_theme`); sem escolha salva, segue o tema do sistema. O tema é o atributo `data-theme="dark"` no `<html>`, que troca as variáveis de cor no bloco `html[data-theme="dark"]` do `style.css`. Um script curto no `<head>` de cada página aplica o tema antes de desenhar a tela, e `shared.js` cria o botão (`setupThemeToggle()`). Cores de estado (`--ok`, `--warn`, `--danger`, `--info` e seus `-bg`) também mudam com o tema; use essas variáveis em vez de cores fixas. Os gráficos de Relatórios leem as cores com `themeColor()` e se redesenham no evento `themechange`.
-- **Logo:** `img/logo.png` é a versão principal bege com raios mostarda, para fundo rosa (sidebar e login).
+- **Tema escuro — cores:** inspirado na paleta escura do GitHub, mantendo a marca:
+
+  | Elemento | Cor |
+  |----------|-----|
+  | Fundo das telas | `#0D1117` |
+  | Menu lateral | `#010409` |
+  | Cartões, tabelas e modais | `#161B22` |
+  | Bordas | `#30363D` |
+  | Texto / texto secundário | `#E6EDF3` / `#8B949E` |
+  | Títulos das telas | bege `#F5E6D3` |
+  | Botões e destaques | rosa da marca `#D96C6C` / `#F08B86` |
+
+  Os banners (cartão "Capital disponível" do Balanço e lado esquerdo do login) ficam em cinza com linha e brilho rosa, e o do Balanço leva a lâmpada bege com raios mostarda (`img/lampada.png`).
+- **Ícones SVG nas telas:** use `style="stroke:var(--text-mid)"` (ou outra variável) em vez de `stroke="#..."`, para que a cor acompanhe o tema. Atributos como `stroke` e `fill` não aceitam `var()`.
+- **Logo:** `img/logo.png` é a versão principal bege com raios mostarda, usada no menu lateral e no login nos dois temas. O tamanho (130px no menu) fica só no `style.css` (`.logo-svg-wrap img`).
 - **Tabelas:** classe base `.data-row` / `.tbl-header` + um modificador de grid por página (`.tbl-pedidos`, `.tbl-clientes`, `.tbl-insumos`, `.tbl-produtos`, `.tbl-fornec`, `.tbl-compras`).
 - **Componentes comuns:** modais de cadastro/edição, modal de confirmação de exclusão, toast de feedback, barra de loading no topo, paginação de 15 itens/página.
 - **Telas expansíveis** (pedidos, insumos, compras): linha principal `.data-row` dentro de `.order-block`, com `.expand-section` que abre/fecha mostrando detalhes (itens do pedido, fornecedores do insumo, itens da compra).
@@ -644,7 +666,22 @@ Tratamento de erros embutido: `401` limpa a sessão e redireciona ao login; dema
 
 ---
 
-## 8. Fluxo Operacional Mensal (recomendado)
+## 8. Publicação e Homologação
+
+- **Hospedagem:** GitHub Pages, publicando a raiz (`/`) de um branch do repositório `matheusolera/mansao_criativa`. Não há build: os arquivos são servidos como estão.
+- **Branches:**
+  - `main` — produção.
+  - `homol` — homologação. Toda mudança é feita e testada aqui primeiro.
+- **Fluxo de uma mudança:**
+  1. Fazer a mudança no `homol` e enviar (`git push origin homol`).
+  2. Para testar, trocar o Pages para o branch `homol` em **Settings → Pages → Branch**. Enquanto isso, todo mundo que abrir o sistema vê a versão em teste.
+  3. Aprovado, abrir um pull request de `homol` para `main` e fazer o merge.
+  4. Voltar o Pages para `main`.
+- **Banco de dados:** o `homol` usa o **mesmo Supabase da produção**. Tudo o que for salvo durante os testes altera os dados reais.
+
+---
+
+## 9. Fluxo Operacional Mensal (recomendado)
 
 1. **Início do mês:** em **Financeiro**, selecionar o mês e definir a taxa de reinvestimento, faturamento base e custos (fixos em R$, variáveis em %).
 2. **Durante o mês:** cadastrar **pedidos** (usar `A receber` quando o item for entregue mas o pagamento ainda não entrou; ao receber, mudar para `Finalizado` e preencher a `data_recebimento`) e registrar **compras** conforme acontecem.
@@ -655,9 +692,13 @@ Tratamento de erros embutido: `401` limpa a sessão e redireciona ao login; dema
 
 ---
 
-## 9. Pontos de Atenção / Manutenção
+## 10. Pontos de Atenção / Manutenção
 
 - **Sem barra de usuário/logout na UI**: o `shared.js` expõe `logout()`, mas **nenhuma página tem botão que o chame** e não existe barra de usuário na sidebar (versões antigas do README mencionavam uma função `renderUserBar()` que **não existe mais** no código). Para encerrar a sessão hoje, feche a aba (a sessão fica em `sessionStorage`) ou chame `logout()` manualmente. Se quiser um botão de sair, basta ligá-lo a `logout()`.
 - **Estoque manual**: comprar insumos **não** atualiza `insumos.quantidade` automaticamente — o ajuste é manual.
 - **Ambiente de desenvolvimento isolado**: o Supabase só responde a partir do navegador do usuário (o ambiente de geração de código não tem acesso à rede do projeto). Testes de integração devem ser feitos no navegador.
 - **Sessão por aba**: como a sessão fica em `sessionStorage`, fechar a aba exige novo login.
+- **Cache do navegador**: ao mudar `style.css`, `shared.js` ou uma imagem, aumente o número do `?v=N` nas páginas que apontam para o arquivo. Sem isso, o navegador pode continuar mostrando a versão antiga; foi o que fez o logo de Pedidos parecer menor. Para conferir na hora, recarregue com Ctrl+Shift+R (Cmd+Shift+R no Mac).
+- **Fontes Segoe**: só existem no Windows. Em Mac, iPhone e Android o navegador usa uma fonte parecida do sistema, então a frase manuscrita do login muda um pouco de aparência.
+- **Cores fixas**: em telas novas, use as variáveis do `style.css` (`--text-dark`, `--card-bg`, `--ok`, `--danger` etc.) em vez de hex. Cor fixa não muda no tema escuro.
+- **Menu no celular**: com o menu aberto, o botão ☰/✕ fica um pouco por cima do logo.
