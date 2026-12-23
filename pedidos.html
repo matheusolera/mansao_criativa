@@ -165,7 +165,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="shared.js?v=4"></script>
+<script src="shared.js?v=5"></script>
 <script>
 if (!requireAuth()) throw new Error("redirect");
 
@@ -582,7 +582,7 @@ async function deleteItem() {
   btn.disabled = true; btn.textContent = 'Excluindo…';
   loadStart();
   try {
-    await supa(`produto_pedido?id_pedido=eq.${deletingId}`, { method: 'DELETE' });
+    // Os itens (produto_pedido) saem juntos: ON DELETE CASCADE no banco
     await supa(`pedidos?id_pedido=eq.${deletingId}`, { method: 'DELETE' });
     delete expandCache[deletingId];
     expandedIds.delete(deletingId);
