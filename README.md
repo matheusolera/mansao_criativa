@@ -12,7 +12,7 @@ Sistema web de gestão para uma empresa de itens personalizados. Cobre o ciclo c
 
 - Front-end em **HTML, CSS e JavaScript puro (vanilla)** — sem frameworks, sem build, sem dependências externas além do Chart.js (via CDN, usado só na tela de Relatórios).
 - Back-end **100% Supabase**: banco PostgreSQL acessado diretamente via API REST (PostgREST) e autenticação via Supabase Auth.
-- Toda a lógica de negócio (cálculos financeiros, rateios, mês contábil) roda **no front-end**. O banco armazena dados brutos e tem apenas as funções que gravam um registro com seus itens (ver 4.5).
+- Toda a lógica de negócio (cálculos financeiros, rateios, mês contábil) roda **no front-end**. O banco armazena dados brutos, recusa valores fora das regras (ver 4.6) e tem apenas as funções que gravam um registro com seus itens (ver 4.5).
 - Cada página é um arquivo `.html` independente que importa o `shared.js` (núcleo comum) e o `style.css` (estilos unificados).
 
 ---
@@ -33,7 +33,7 @@ Sistema web de gestão para uma empresa de itens personalizados. Cobre o ciclo c
 | `balanco.html` | Balanço mensal: faturamento, CPV, lucro, orçamento de compras, saldo acumulado e aportes. |
 | `financeiro.html` | Parâmetros financeiros por mês + calculadora de preço de venda. |
 | `shared.js` | Núcleo compartilhado: config Supabase, auth, REST, helpers de formatação, mês contábil, paginação, menu mobile e botão de tema claro/escuro. |
-| `sql/` | Funções do banco, para aplicar no SQL Editor do Supabase (ver 4.5). |
+| `sql/` | Migrações do banco, para aplicar em ordem no SQL Editor do Supabase: funções de gravação (ver 4.5) e otimização (ver 4.6). |
 | `style.css` | Folha de estilos unificada de todas as telas, com as cores da marca e o tema escuro. |
 | `img/logo.png` | Logo principal (versão bege, para fundo rosa), exibido com 130px de largura. |
 | `img/favicon.svg`, `favicon.ico`, `img/favicon-192.png`, `img/apple-touch-icon.png` | Ícone da aba (lâmpada da marca, sem fundo). O SVG é vetorizado e fica nítido em qualquer tamanho; os PNG/ICO são gerados dele para navegadores sem suporte a SVG e para o iPhone/iPad. |
@@ -133,6 +133,8 @@ CREATE POLICY "auth_all" ON {tabela}
 
 Ou seja: qualquer usuário **logado** pode ler e escrever tudo; usuários anônimos não acessam nada. Não há segmentação por usuário (o sistema é de uso interno).
 
+Como segunda barreira, o papel `anon` (quem não está logado) também não tem permissão nas tabelas nem nas funções (`sql/002_otimizacao.sql`). O login usa a API de autenticação e não depende disso.
+
 ---
 
 ## 4. Estrutura do Banco de Dados
@@ -186,7 +188,7 @@ usuarios (espelha auth.users) ──< kanban_cards (tarefas do Kanban)
 | nome | varchar | |
 | preco_unitario | float8 | preço de venda |
 | tecnica | varchar | técnica de produção |
-| id_insumo | int8 FK → insumos | insumo principal (opcional) |
+| id_insumo | int8 FK → insumos, NOT NULL | insumo principal |
 | custo | float8 | custo do produto (usado no CPV) |
 | detalhamento_custo | varchar/text | descrição da composição do custo |
 
@@ -201,8 +203,8 @@ usuarios (espelha auth.users) ──< kanban_cards (tarefas do Kanban)
 | Coluna | Tipo | Notas |
 |--------|------|-------|
 | id_insumo_fornec | int8 PK | |
-| id_insumo | int8 FK → insumos | |
-| id_fornecedor | int8 FK → fornecedores | |
+| id_insumo | int8 FK → insumos, **ON DELETE CASCADE** | |
+| id_fornecedor | int8 FK → fornecedores, **ON DELETE CASCADE** | |
 | preco | float8 | preço daquele insumo naquele fornecedor |
 | quantidade | int8 | quantidade/embalagem |
 | id_produto_fornecedor | varchar | **código do produto no sistema do fornecedor** (opcional) |
@@ -213,16 +215,16 @@ usuarios (espelha auth.users) ──< kanban_cards (tarefas do Kanban)
 | id_pedido | int8 PK | |
 | valor | float8 | valor total do pedido |
 | forma_pagamento | varchar | |
-| data_pedido | varchar | `yyyy-mm-dd`; data em que o pedido foi feito |
-| data_recebimento | varchar | `yyyy-mm-dd`; **data em que o pagamento foi recebido** (base do faturamento — regime de caixa) |
-| status | varchar | `Pendente`, `A receber`, `Finalizado` ou `Cancelado` (ver 5.2) |
+| data_pedido | date | data em que o pedido foi feito |
+| data_recebimento | date | **data em que o pagamento foi recebido** (base do faturamento — regime de caixa) |
+| status | varchar, CHECK | `Pendente`, `A receber`, `Finalizado` ou `Cancelado` (ver 5.2) |
 | id_cliente | int8 FK → clientes | |
 
 #### `produto_pedido` (itens de um pedido)
 | Coluna | Tipo | Notas |
 |--------|------|-------|
 | id_produto_pedido | int8 PK | |
-| id_pedido | int8 FK → pedidos | |
+| id_pedido | int8 FK → pedidos, **ON DELETE CASCADE** | |
 | id_produto | int8 FK → produtos | |
 | quantidade | int8 | |
 | preco_unitario | float8 | |
@@ -341,8 +343,8 @@ CREATE TABLE produtos (
 -- INSUMO_FORNECEDOR (N:N)
 CREATE TABLE insumo_fornecedor (
   id_insumo_fornec      bigserial PRIMARY KEY,
-  id_insumo             int8 REFERENCES insumos(id_insumo),
-  id_fornecedor         int8 REFERENCES fornecedores(id_fornecedor),
+  id_insumo             int8 NOT NULL REFERENCES insumos(id_insumo) ON DELETE CASCADE,
+  id_fornecedor         int8 REFERENCES fornecedores(id_fornecedor) ON DELETE CASCADE,
   preco                 float8,
   quantidade            int8,
   id_produto_fornecedor varchar
@@ -353,8 +355,8 @@ CREATE TABLE pedidos (
   id_pedido        bigserial PRIMARY KEY,
   valor            float8,
   forma_pagamento  varchar,
-  data_pedido      varchar,  -- yyyy-mm-dd
-  data_recebimento varchar,  -- yyyy-mm-dd
+  data_pedido      date,
+  data_recebimento date,
   status           varchar,
   id_cliente       int8 REFERENCES clientes(id_cliente)
 );
@@ -362,7 +364,7 @@ CREATE TABLE pedidos (
 -- PRODUTO_PEDIDO
 CREATE TABLE produto_pedido (
   id_produto_pedido bigserial PRIMARY KEY,
-  id_pedido         int8 REFERENCES pedidos(id_pedido),
+  id_pedido         int8 NOT NULL REFERENCES pedidos(id_pedido) ON DELETE CASCADE,
   id_produto        int8 REFERENCES produtos(id_produto),
   quantidade        int8,
   preco_unitario    float8,
@@ -456,6 +458,8 @@ BEGIN
 END $$;
 ```
 
+> Este SQL é uma referência da estrutura. Os índices, as regras de valores (CHECK) e a retirada de acesso do `anon` ficam em `sql/002_otimizacao.sql` (ver 4.6), e as funções de gravação em `sql/001_salvar_com_itens.sql`.
+
 ### 4.4 Populando a tabela `usuarios`
 
 A tabela `usuarios` espelha os logins do Supabase Auth, mas não se preenche sozinha. Para popular todos os logins existentes de uma vez:
@@ -473,6 +477,29 @@ Isso usa o nome do metadata (se houver) ou a parte antes do `@` do e-mail como n
 `salvar_pedido`, `salvar_compra` e `salvar_insumo` gravam o registro e seus itens em **uma única transação**: se algo falhar, nada muda. Recebem `p_id` (nulo cria, preenchido edita), `p_dados` e `p_itens`, e devolvem o id. Usam `SECURITY INVOKER`, então o RLS continua valendo, e só usuários logados podem chamá-las.
 
 **Aplique o arquivo no SQL Editor do Supabase antes de publicar as telas.** Sem ele, salvar pedidos, compras e insumos mostra o erro "Função não encontrada no banco" (nada é apagado). Ao criar uma coluna nova em uma dessas tabelas, atualize também a função correspondente.
+
+### 4.6 Otimização (`sql/002_otimizacao.sql`)
+
+Aplicado em 23/12/2026, depois do 001. Pode ser rodado de novo sem problema e deve ser reaplicado após restaurar um backup anterior a essa data.
+
+- **Datas de pedidos como `date`**: `data_pedido` e `data_recebimento` eram texto. A API continua devolvendo `AAAA-MM-DD`, então as telas não mudam; o banco passa a recusar datas inválidas.
+- **Índices** nas 10 chaves estrangeiras e nos filtros mais usados: pedidos por `(status, data_recebimento)` (faturamento do mês), compras por `data_compra`, aportes por `data_aporte` e Kanban por `(status, ordem)`.
+- **Exclusão em cascata**: apagar um pedido leva seus itens (`produto_pedido`); apagar um insumo ou fornecedor leva os vínculos em `insumo_fornecedor`; apagar uma compra leva seus itens (já era assim). As telas fazem uma única chamada `DELETE`. Continuam protegidos: clientes com pedidos, produtos vendidos, insumos comprados ou usados em produtos e fornecedores com compras. O banco recusa a exclusão e a tela mostra o motivo.
+- **Regras de valores (CHECK)**:
+  - status do pedido: `Pendente`, `A receber`, `Finalizado`, `Cancelado`;
+  - Kanban: colunas `Novo`, `A fazer`, `Fazendo`, `Bloqueado`, `Finalizado` e prioridades `baixa`, `media`, `alta`, `urgente`;
+  - tipo de aporte: `manual` ou `lucro`;
+  - valores, preços, quantidades e horas não negativos;
+  - percentuais (custos variáveis, taxa de reinvestimento e margem) de 0 a 100.
+  Para criar um status ou prioridade novo, atualize a regra correspondente nesse arquivo.
+- **Mensagens claras**: `mensagemErroBanco()` no `shared.js` traduz os erros dessas regras (exclusão bloqueada, valor não permitido, registro repetido, data inválida).
+
+### 4.7 Backup e restauração
+
+O backup completo é um arquivo `.sql` com estrutura, dados, sequências, chaves, RLS, permissões e funções. Ele **não fica no repositório**, porque o repositório é público e o arquivo tem dados de clientes. Guarde-o em local seguro.
+
+- **Restaurar**: Supabase → SQL Editor → colar o arquivo → Run. Ele apaga e recria as 15 tabelas do `public` numa única transação; os logins do Supabase Auth não são afetados. Se o backup for anterior a 23/12/2026, aplique em seguida `sql/002_otimizacao.sql`.
+- **Último backup**: `mansao_criativa_backup_2026-12-23.sql`, gerado em 23/12/2026 antes de os dados serem zerados, com 510 linhas (64 pedidos, 46 clientes, 47 produtos, 70 insumos, 31 compras etc.). Depois dele, todas as tabelas foram limpas e os ids voltaram a 1; só a tabela `usuarios` foi mantida.
 
 ---
 
@@ -508,7 +535,7 @@ O faturamento do balanço considera apenas pedidos com `status = 'Finalizado'`, 
 **Fluxo de status do pedido:** `Pendente` → `A receber` → `Finalizado` (e `Cancelado` a qualquer momento).
 
 - **`A receber`**: pedido já **entregue**, aguardando o pagamento. Como o sistema é regime de caixa, **não** entra no faturamento — a receita só é reconhecida quando o status vira `Finalizado` e a `data_recebimento` é preenchida. Assim, "A receber" fica naturalmente fora do balanço, sem lógica extra.
-- A coluna `status` é `varchar` livre (sem enum/CHECK no banco), então o valor `A receber` funciona sem migração. Ele aparece nos seletores da tela de Pedidos (modal e linha) com selo próprio (classe `.status-select.s-a-receber` no `style.css`) e cor dedicada no gráfico "Pedidos por Status" do Relatório.
+- A coluna `status` aceita só os quatro valores acima (regra CHECK, ver 4.6). Ele aparece nos seletores da tela de Pedidos (modal e linha) com selo próprio (classe `.status-select.s-a-receber` no `style.css`) e cor dedicada no gráfico "Pedidos por Status" do Relatório.
 
 ### 5.3 CPV (Custo dos Produtos Vendidos)
 
@@ -629,8 +656,8 @@ const [novo] = await supa('compras', { method: 'POST', body: JSON.stringify(payl
 // Atualização
 await supa(`compras?id_compra=eq.${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
 
-// Exclusão
-await supa(`compra_insumo?id_compra=eq.${id}`, { method: 'DELETE' });
+// Exclusão (os itens saem juntos por ON DELETE CASCADE, ver 4.6)
+await supa(`compras?id_compra=eq.${id}`, { method: 'DELETE' });
 ```
 
 Para ler uma **lista completa**, use `supaAll(path, pk)`: o Supabase corta cada resposta em 1.000 linhas sem avisar, e essa função busca todas as páginas. Para gravar um **registro com itens**, use `salvarComItens(funcao, id, dados, itens)`:
@@ -640,7 +667,7 @@ const pedidos = await supaAll('pedidos?select=*&order=id_pedido.desc', 'id_pedid
 const id = await salvarComItens('salvar_compra', editingId, payload, itens);
 ```
 
-Tratamento de erros embutido: `401` limpa a sessão e redireciona ao login; demais erros lançam `Error` com a mensagem do PostgREST (exibida via `toast`).
+Tratamento de erros embutido: `401` limpa a sessão e redireciona ao login; demais erros lançam `Error` com uma mensagem em português quando é um erro conhecido do banco (`mensagemErroBanco()`, ver 4.6) ou, senão, com a mensagem do PostgREST (exibida via `toast`).
 
 ---
 
@@ -718,3 +745,4 @@ Tratamento de erros embutido: `401` limpa a sessão e redireciona ao login; dema
 - **Fontes Segoe**: só existem no Windows. Em Mac, iPhone e Android o navegador usa uma fonte parecida do sistema, então a frase manuscrita do login muda um pouco de aparência.
 - **Cores fixas**: em telas novas, use as variáveis do `style.css` (`--text-dark`, `--card-bg`, `--ok`, `--danger` etc.) em vez de hex. Cor fixa não muda no tema escuro.
 - **Menu no celular**: com o menu aberto, o botão ☰/✕ fica um pouco por cima do logo.
+- **Proteção de senhas vazadas**: o verificador do Supabase recomenda ativá-la, para recusar senhas que já apareceram em vazamentos. É uma opção do painel de autenticação, não do código, e pode depender do plano: veja https://supabase.com/docs/guides/auth/password-security.

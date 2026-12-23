@@ -67,6 +67,20 @@ function getHeaders() {
   };
 }
 
+// Traduz os erros do banco que o usuário pode causar (ver sql/002_otimizacao.sql)
+function mensagemErroBanco(err, method) {
+  switch (err.code) {
+    case 'PGRST202': return 'Função não encontrada no banco. Aplique os arquivos da pasta sql/ no Supabase.';
+    case '23503': return method === 'DELETE'
+      ? 'Não é possível excluir: este cadastro está em uso (por exemplo, em pedidos, compras ou produtos).'
+      : 'Um dos itens escolhidos não existe mais. Recarregue a página e tente de novo.';
+    case '23514': return 'Valor não permitido: confira os campos (valores não podem ser negativos e percentuais vão de 0 a 100).';
+    case '23505': return 'Já existe um registro igual (por exemplo, parâmetros do mesmo mês).';
+    case '22007': case '22008': return 'Data inválida.';
+    default: return null;
+  }
+}
+
 // Faz a chamada REST e trata os erros; devolve a resposta crua
 async function supaFetch(path, options = {}) {
   const res = await fetch(`${SUPA_URL}/rest/v1/${path}`, { headers: getHeaders(), ...options });
@@ -77,8 +91,7 @@ async function supaFetch(path, options = {}) {
   }
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    if (err.code === 'PGRST202') throw new Error('Função não encontrada no banco. Aplique os arquivos da pasta sql/ no Supabase.');
-    throw new Error(err.message || err.hint || `HTTP ${res.status}`);
+    throw new Error(mensagemErroBanco(err, options.method) || err.message || err.hint || `HTTP ${res.status}`);
   }
   return res;
 }
