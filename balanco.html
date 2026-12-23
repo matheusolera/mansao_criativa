@@ -303,7 +303,7 @@ async function loadBalanco() {
   try {
     const [pedidos, prodPedido, produtos, fixos, vars, paramsArr, todosAportesMes] = await Promise.all([
       supaAll(`pedidos?select=id_pedido,valor,status,data_recebimento&status=eq.Finalizado&data_recebimento=gte.${inicio}&data_recebimento=lte.${fim}`, 'id_pedido'),
-      supaAll('produto_pedido?select=id_pedido,id_produto,quantidade,preco_total', 'id_produto_pedido'),
+      supaAll('produto_pedido?select=id_pedido,id_produto,quantidade,preco_total,custo_unitario', 'id_produto_pedido'),
       supaAll('produtos?select=id_produto,nome,custo,preco_unitario', 'id_produto'),
       supa('custos_fixos?select=*&order=nome.asc'),
       supa('custos_variaveis?select=*&order=nome.asc'),
@@ -316,13 +316,9 @@ async function loadBalanco() {
     const faturamento = (pedidos || []).reduce((s,p) => s + (p.valor || 0), 0);
 
     // ── CPV ──
-    // Soma de (produtos.custo × quantidade) dos produto_pedido cujos id_pedido caem no mês
+    // Soma de (custo × quantidade) dos produto_pedido cujos id_pedido caem no mês
     const pp = (prodPedido || []).filter(x => pedidosIds.has(x.id_pedido));
-    const cpv = pp.reduce((s, x) => {
-      const prod = (produtos || []).find(p => p.id_produto === x.id_produto);
-      const custoUnit = prod ? (prod.custo || 0) : 0;
-      return s + (custoUnit * (x.quantidade || 0));
-    }, 0);
+    const cpv = pp.reduce((s, x) => s + custoItem(x, produtos || []) * (x.quantidade || 0), 0);
 
     // ── PARÂMETROS DO MÊS ──
     const params = (paramsArr && paramsArr[0]) || { taxa_reinvestimento: 0, margem_lucro_desejada: 0 };
@@ -405,6 +401,13 @@ function nomeMesExt(mesStr) {
   return `${nomes[parseInt(m)-1]}/${y}`;
 }
 
+// Custo de um item vendido: o guardado na venda; sem ele, o cadastrado hoje (ver sql/003)
+function custoItem(it, produtos) {
+  if (it.custo_unitario != null) return it.custo_unitario;
+  const p = produtos.find(x => x.id_produto === it.id_produto);
+  return p ? (p.custo || 0) : 0;
+}
+
 // Calcula o orçamento do mês `mesAlvo` e o saldo acumulado percorrendo
 // todos os meses desde o primeiro pedido/compra até o mês visualizado.
 async function computeBudget(mesAlvo, produtos) {
@@ -433,7 +436,7 @@ async function computeBudget(mesAlvo, produtos) {
   // 2) Carregar tudo o que precisamos de uma vez (todos os meses)
   const [todosPedidos, todoProdPedido, todasCompras, todosParams, todosAportes] = await Promise.all([
     supaAll('pedidos?select=id_pedido,valor,status,data_recebimento&status=eq.Finalizado', 'id_pedido'),
-    supaAll('produto_pedido?select=id_pedido,id_produto,quantidade', 'id_produto_pedido'),
+    supaAll('produto_pedido?select=id_pedido,id_produto,quantidade,custo_unitario', 'id_produto_pedido'),
     supaAll('compras?select=id_compra,valor_transporte,data_compra', 'id_compra'),
     supa('parametros_financeiros?select=mes_referencia,taxa_reinvestimento'),
     supaAll('aportes?select=id_aporte,data_aporte,valor', 'id_aporte'),
@@ -444,8 +447,6 @@ async function computeBudget(mesAlvo, produtos) {
   const itens = await supaAll('compra_insumo?select=id_compra,preco_total', 'id_compra_insumo');
   itens.forEach(i => { itensPorCompra[i.id_compra] = (itensPorCompra[i.id_compra] || 0) + (i.preco_total || 0); });
 
-  const custoProduto = id => { const p = produtos.find(x => x.id_produto === id); return p ? (p.custo || 0) : 0; };
-
   // Funções auxiliares por mês
   function faturamentoDoMes(mesStr) {
     const { inicio, fim } = fiscalRange(mesStr);
@@ -454,7 +455,7 @@ async function computeBudget(mesAlvo, produtos) {
   function cpvDoMes(pedidosDoMes) {
     const ids = new Set(pedidosDoMes.map(p => p.id_pedido));
     return (todoProdPedido || []).filter(x => ids.has(x.id_pedido))
-      .reduce((s,x) => s + custoProduto(x.id_produto) * (x.quantidade || 0), 0);
+      .reduce((s,x) => s + custoItem(x, produtos) * (x.quantidade || 0), 0);
   }
   function taxaReinvDoMes(mesStr) {
     const dataMes = `${mesStr}-01`;
