@@ -12,7 +12,7 @@ Sistema web de gestão para uma empresa de itens personalizados. Cobre o ciclo c
 
 - Front-end em **HTML, CSS e JavaScript puro (vanilla)** — sem frameworks, sem build, sem dependências externas além do Chart.js (via CDN, usado só na tela de Relatórios).
 - Back-end **100% Supabase**: banco PostgreSQL acessado diretamente via API REST (PostgREST) e autenticação via Supabase Auth.
-- Toda a lógica de negócio (cálculos financeiros, rateios, mês contábil) roda **no front-end**. O banco apenas armazena dados brutos.
+- Toda a lógica de negócio (cálculos financeiros, rateios, mês contábil) roda **no front-end**. O banco armazena dados brutos e tem apenas as funções que gravam um registro com seus itens (ver 4.5).
 - Cada página é um arquivo `.html` independente que importa o `shared.js` (núcleo comum) e o `style.css` (estilos unificados).
 
 ---
@@ -33,6 +33,7 @@ Sistema web de gestão para uma empresa de itens personalizados. Cobre o ciclo c
 | `balanco.html` | Balanço mensal: faturamento, CPV, lucro, orçamento de compras, saldo acumulado e aportes. |
 | `financeiro.html` | Parâmetros financeiros por mês + calculadora de preço de venda. |
 | `shared.js` | Núcleo compartilhado: config Supabase, auth, REST, helpers de formatação, mês contábil, paginação, menu mobile e botão de tema claro/escuro. |
+| `sql/` | Funções do banco, para aplicar no SQL Editor do Supabase (ver 4.5). |
 | `style.css` | Folha de estilos unificada de todas as telas, com as cores da marca e o tema escuro. |
 | `img/logo.png` | Logo principal (versão bege, para fundo rosa), exibido com 130px de largura. |
 | `img/favicon.svg`, `favicon.ico`, `img/favicon-192.png`, `img/apple-touch-icon.png` | Ícone da aba (lâmpada da marca, sem fundo). O SVG é vetorizado e fica nítido em qualquer tamanho; os PNG/ICO são gerados dele para navegadores sem suporte a SVG e para o iPhone/iPad. |
@@ -86,6 +87,7 @@ Base: `https://ctueqxlhbtfzvocwohjf.supabase.co`
 | `POST /auth/v1/token?grant_type=password` | Login (e-mail + senha). |
 | `POST /auth/v1/logout` | Logout. |
 | `GET/POST/PATCH/DELETE /rest/v1/{tabela}` | Operações CRUD nas tabelas (PostgREST). |
+| `POST /rest/v1/rpc/{funcao}` | Gravação de registro com itens (ver 4.5). |
 
 **Headers enviados em toda chamada REST** (função `getHeaders()` em `shared.js`):
 
@@ -466,11 +468,17 @@ FROM auth.users;
 
 Isso usa o nome do metadata (se houver) ou a parte antes do `@` do e-mail como nome provisório. Ajuste depois com `UPDATE usuarios SET nome = 'Fulano' WHERE email = '...'`. Ao criar um novo login no painel, insira também a linha correspondente aqui.
 
+### 4.5 Funções de gravação (`sql/001_salvar_com_itens.sql`)
+
+`salvar_pedido`, `salvar_compra` e `salvar_insumo` gravam o registro e seus itens em **uma única transação**: se algo falhar, nada muda. Recebem `p_id` (nulo cria, preenchido edita), `p_dados` e `p_itens`, e devolvem o id. Usam `SECURITY INVOKER`, então o RLS continua valendo, e só usuários logados podem chamá-las.
+
+**Aplique o arquivo no SQL Editor do Supabase antes de publicar as telas.** Sem ele, salvar pedidos, compras e insumos mostra o erro "Função não encontrada no banco" (nada é apagado). Ao criar uma coluna nova em uma dessas tabelas, atualize também a função correspondente.
+
 ---
 
 ## 5. Lógica de Negócio
 
-Toda calculada no front-end; o banco não tem triggers nem funções para isso.
+Toda calculada no front-end; o banco não tem triggers nem funções de cálculo.
 
 ### 5.1 Mês Contábil (fechamento dia 5)
 
@@ -493,7 +501,8 @@ Para mudar o dia de fechamento, basta alterar `DIA_FECHAMENTO`.
 
 O faturamento do balanço considera apenas pedidos com `status = 'Finalizado'`, filtrados pela **`data_recebimento`** (não pela `data_pedido`) dentro do período contábil. Reconhece a receita quando o dinheiro entra.
 
-- Pedidos finalizados **sem `data_recebimento`** preenchida são **ignorados** até a data ser informada.
+- Pedidos finalizados **sem `data_recebimento`** preenchida são **ignorados** até a data ser informada. Por isso a tela de Pedidos pede a data ao finalizar (sugerindo hoje) e marca com "⚠ Sem data" os antigos que ficaram sem ela.
+- Os KPIs de receita e ticket médio e os rankings de Relatórios usam a mesma regra; "Pedidos" e "Pedidos por Status" contam todos.
 - Query: `pedidos?select=...&status=eq.Finalizado&data_recebimento=gte.{inicio}&data_recebimento=lte.{fim}`
 
 **Fluxo de status do pedido:** `Pendente` → `A receber` → `Finalizado` (e `Cancelado` a qualquer momento).
@@ -622,6 +631,13 @@ await supa(`compras?id_compra=eq.${id}`, { method: 'PATCH', body: JSON.stringify
 
 // Exclusão
 await supa(`compra_insumo?id_compra=eq.${id}`, { method: 'DELETE' });
+```
+
+Para ler uma **lista completa**, use `supaAll(path, pk)`: o Supabase corta cada resposta em 1.000 linhas sem avisar, e essa função busca todas as páginas. Para gravar um **registro com itens**, use `salvarComItens(funcao, id, dados, itens)`:
+
+```js
+const pedidos = await supaAll('pedidos?select=*&order=id_pedido.desc', 'id_pedido');
+const id = await salvarComItens('salvar_compra', editingId, payload, itens);
 ```
 
 Tratamento de erros embutido: `401` limpa a sessão e redireciona ao login; demais erros lançam `Error` com a mensagem do PostgREST (exibida via `toast`).

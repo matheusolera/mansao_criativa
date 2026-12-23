@@ -43,10 +43,10 @@
 <main class="main">
   <h1 class="page-title">Relatórios</h1>
   <div class="kpi-grid">
-    <div class="kpi-card"><div class="kpi-label">Receita Total</div><div class="kpi-value" id="kpi-receita">—</div><div class="kpi-sub">todos os pedidos</div></div>
+    <div class="kpi-card"><div class="kpi-label">Receita Total</div><div class="kpi-value" id="kpi-receita">—</div><div class="kpi-sub" id="kpi-receita-sub">pedidos recebidos</div></div>
     <div class="kpi-card"><div class="kpi-label">Pedidos</div><div class="kpi-value" id="kpi-pedidos">—</div><div class="kpi-sub">cadastrados</div></div>
     <div class="kpi-card"><div class="kpi-label">Clientes</div><div class="kpi-value" id="kpi-clientes">—</div><div class="kpi-sub">cadastrados</div></div>
-    <div class="kpi-card"><div class="kpi-label">Ticket Médio</div><div class="kpi-value" id="kpi-ticket">—</div><div class="kpi-sub">por pedido</div></div>
+    <div class="kpi-card"><div class="kpi-label">Ticket Médio</div><div class="kpi-value" id="kpi-ticket">—</div><div class="kpi-sub">por pedido recebido</div></div>
   </div>
   <div class="charts-grid">
     <div class="chart-card"><h2>Receita por Mês</h2><canvas id="chartMensal"></canvas></div>
@@ -56,7 +56,7 @@
   </div>
 </main>
 <div class="toast" id="toast"></div>
-<script src="shared.js?v=3"></script>
+<script src="shared.js?v=4"></script>
 <script>
 if (!requireAuth()) throw new Error("redirect");
 
@@ -90,15 +90,21 @@ function barCfg(labels, data, t) {
   };
 }
 
+// Só conta como receita o pedido finalizado e com data de recebimento
+// (regime de caixa, a mesma regra do Balanço)
+function foiRecebido(p) { return p.status === 'Finalizado' && !!p.data_recebimento; }
+
 function renderCharts() {
   if (!reportData) return;
   charts.forEach(c => c.destroy()); charts = [];
   const { pedidos, clientes, prodPedido } = reportData;
   const t = chartTheme();
+  const recebidos = pedidos.filter(foiRecebido);
+  const idsRecebidos = new Set(recebidos.map(p => p.id_pedido));
 
   // Receita por mês (regime de caixa: conta pelo recebimento de pedidos finalizados)
   const byMonth={};
-  pedidos.forEach(p=>{ if(p.status!=='Finalizado'||!p.data_recebimento)return; const k=fiscalMonthOf(p.data_recebimento); byMonth[k]=(byMonth[k]||0)+(p.valor||0); });
+  recebidos.forEach(p=>{ const k=fiscalMonthOf(p.data_recebimento); byMonth[k]=(byMonth[k]||0)+(p.valor||0); });
   const mKeys=Object.keys(byMonth).sort().slice(-8);
   charts.push(new Chart(document.getElementById('chartMensal'), barCfg(mKeys.map(k=>{const[y,m]=k.split('-');return m+'/'+y.slice(2);}), mKeys.map(k=>byMonth[k]), t)));
 
@@ -109,13 +115,13 @@ function renderCharts() {
 
   // Top produtos
   const byProd={};
-  prodPedido.forEach(p=>{ const n=p.produtos?.nome||('#'+p.id_produto); byProd[n]=(byProd[n]||0)+(p.preco_total||0); });
+  prodPedido.forEach(p=>{ if(!idsRecebidos.has(p.id_pedido))return; const n=p.produtos?.nome||('#'+p.id_produto); byProd[n]=(byProd[n]||0)+(p.preco_total||0); });
   const topP=Object.entries(byProd).sort((a,b)=>b[1]-a[1]).slice(0,6);
   charts.push(new Chart(document.getElementById('chartProdutos'), barCfg(topP.map(x=>x[0]),topP.map(x=>x[1]), t)));
 
   // Top clientes
   const byCli={};
-  pedidos.forEach(p=>{ const c=clientes.find(x=>x.id_cliente===p.id_cliente); const n=c?`${c.nome} ${c.sobrenome||''}`.trim():('#'+p.id_cliente); byCli[n]=(byCli[n]||0)+(p.valor||0); });
+  recebidos.forEach(p=>{ const c=clientes.find(x=>x.id_cliente===p.id_cliente); const n=c?`${c.nome} ${c.sobrenome||''}`.trim():('#'+p.id_cliente); byCli[n]=(byCli[n]||0)+(p.valor||0); });
   const topC=Object.entries(byCli).sort((a,b)=>b[1]-a[1]).slice(0,6);
   charts.push(new Chart(document.getElementById('chartClientes'), barCfg(topC.map(x=>x[0]),topC.map(x=>x[1]), t)));
 }
@@ -124,12 +130,15 @@ async function loadReports() {
   loadStart();
   try {
     const [pedidos, clientes, prodPedido] = await Promise.all([
-      supa('pedidos?select=id_pedido,valor,status,data_pedido,data_recebimento,id_cliente'),
-      supa('clientes?select=id_cliente,nome,sobrenome'),
-      supa('produto_pedido?select=id_pedido,id_produto,quantidade,preco_total,produtos(nome)'),
+      supaAll('pedidos?select=id_pedido,valor,status,data_pedido,data_recebimento,id_cliente', 'id_pedido'),
+      supaAll('clientes?select=id_cliente,nome,sobrenome', 'id_cliente'),
+      supaAll('produto_pedido?select=id_pedido,id_produto,quantidade,preco_total,produtos(nome)', 'id_produto_pedido'),
     ]);
-    const totalReceita = pedidos.reduce((s,p)=>s+(p.valor||0),0);
-    const ticket = pedidos.length ? totalReceita/pedidos.length : 0;
+    const recebidos = pedidos.filter(foiRecebido);
+    const totalReceita = recebidos.reduce((s,p)=>s+(p.valor||0),0);
+    const ticket = recebidos.length ? totalReceita/recebidos.length : 0;
+    const semData = pedidos.filter(p => p.status === 'Finalizado' && !p.data_recebimento).length;
+    if (semData) document.getElementById('kpi-receita-sub').textContent = `pedidos recebidos · ${semData} finalizado${semData > 1 ? 's' : ''} sem data de fora`;
     document.getElementById('kpi-receita').textContent  = 'R$ '+fmtMoney(totalReceita);
     document.getElementById('kpi-pedidos').textContent  = pedidos.length;
     document.getElementById('kpi-clientes').textContent = clientes.length;

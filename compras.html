@@ -131,12 +131,12 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="shared.js?v=3"></script>
+<script src="shared.js?v=4"></script>
 <script>
 if (!requireAuth()) throw new Error("redirect");
 
 let allData=[], filtered=[], fornecedores=[], insumos=[], expandCache={}, expandedIds=new Set();
-let editingId=null, deletingId=null, currentPage=1;
+let editingId=null, editReq=0, deletingId=null, currentPage=1;
 let sortCol='data_compra', sortDir='desc';
 const PAGE=15;
 
@@ -144,9 +144,9 @@ async function loadAll() {
   loadStart();
   try {
     const [comp, forn, ins] = await Promise.all([
-      supa('compras?select=*&order=data_compra.desc,id_compra.desc'),
-      supa('fornecedores?select=id_fornecedor,nome&order=nome.asc'),
-      supa('insumos?select=id_insumo,nome&order=nome.asc'),
+      supaAll('compras?select=*&order=data_compra.desc,id_compra.desc', 'id_compra'),
+      supaAll('fornecedores?select=id_fornecedor,nome&order=nome.asc', 'id_fornecedor'),
+      supaAll('insumos?select=id_insumo,nome&order=nome.asc', 'id_insumo'),
     ]);
     allData = comp || []; fornecedores = forn || []; insumos = ins || [];
     filtered = [...allData];
@@ -350,6 +350,7 @@ function updateSummary() {
 }
 
 function openNewModal() {
+  editReq++;
   editingId = null;
   document.getElementById('modalTitle').textContent = 'Nova Compra';
   document.getElementById('f-data').value = new Date().toISOString().slice(0,10);
@@ -364,6 +365,8 @@ function openNewModal() {
 
 async function openEdit(id) {
   const c = allData.find(x => x.id_compra === id); if (!c) return;
+  const itens = await carregarItensParaEdicao(`compra_insumo?select=*&id_compra=eq.${id}`);
+  if (!itens) return;
   editingId = id;
   document.getElementById('modalTitle').textContent = 'Editar Compra #' + id;
   populateFornecSelect(c.id_fornecedor);
@@ -371,15 +374,8 @@ async function openEdit(id) {
   document.getElementById('f-transporte').value = c.valor_transporte || '';
   document.getElementById('f-obs').value = c.observacao || '';
   document.getElementById('modal-itens').innerHTML = '';
-  const cached = expandCache[id];
-  if (cached && cached.length) { cached.forEach(i => addItemRow(i)); }
-  else {
-    try {
-      const data = await supa(`compra_insumo?select=*&id_compra=eq.${id}`);
-      (data || []).forEach(i => addItemRow(i));
-      if (!data || !data.length) addItemRow();
-    } catch(e) { addItemRow(); }
-  }
+  itens.forEach(i => addItemRow(i));
+  if (!itens.length) addItemRow();
   updateSummary();
   openModal('mainModal');
 }
@@ -414,15 +410,7 @@ async function saveItem() {
   btn.disabled = true; btn.textContent = 'Salvando…';
   loadStart();
   try {
-    let compraId = editingId;
-    if (editingId) {
-      await supa(`compras?id_compra=eq.${editingId}`, { method: 'PATCH', body: JSON.stringify(payload) });
-      await supa(`compra_insumo?id_compra=eq.${editingId}`, { method: 'DELETE' });
-    } else {
-      const [r] = await supa('compras', { method: 'POST', body: JSON.stringify(payload) });
-      compraId = r.id_compra;
-    }
-    await supa('compra_insumo', { method: 'POST', body: JSON.stringify(itens.map(i => ({ ...i, id_compra: compraId }))) });
+    const compraId = await salvarComItens('salvar_compra', editingId, payload, itens);
     delete expandCache[compraId];
     toast(editingId ? 'Compra atualizada!' : 'Compra registrada!');
     closeModal('mainModal');

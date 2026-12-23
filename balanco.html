@@ -288,7 +288,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="shared.js?v=3"></script>
+<script src="shared.js?v=4"></script>
 <script>
 if (!requireAuth()) throw new Error("redirect");
 
@@ -302,13 +302,13 @@ async function loadBalanco() {
   loadStart();
   try {
     const [pedidos, prodPedido, produtos, fixos, vars, paramsArr, todosAportesMes] = await Promise.all([
-      supa(`pedidos?select=id_pedido,valor,status,data_recebimento&status=eq.Finalizado&data_recebimento=gte.${inicio}&data_recebimento=lte.${fim}`),
-      supa('produto_pedido?select=id_pedido,id_produto,quantidade,preco_total'),
-      supa('produtos?select=id_produto,nome,custo,preco_unitario'),
+      supaAll(`pedidos?select=id_pedido,valor,status,data_recebimento&status=eq.Finalizado&data_recebimento=gte.${inicio}&data_recebimento=lte.${fim}`, 'id_pedido'),
+      supaAll('produto_pedido?select=id_pedido,id_produto,quantidade,preco_total', 'id_produto_pedido'),
+      supaAll('produtos?select=id_produto,nome,custo,preco_unitario', 'id_produto'),
       supa('custos_fixos?select=*&order=nome.asc'),
       supa('custos_variaveis?select=*&order=nome.asc'),
       supa(`parametros_financeiros?mes_referencia=eq.${dataMes}`),
-      supa(`aportes?select=valor,tipo,data_aporte&data_aporte=gte.${inicio}&data_aporte=lte.${fim}`),
+      supaAll(`aportes?select=valor,tipo,data_aporte&data_aporte=gte.${inicio}&data_aporte=lte.${fim}`, 'id_aporte'),
     ]);
 
     // ── FATURAMENTO ──
@@ -432,20 +432,17 @@ async function computeBudget(mesAlvo, produtos) {
 
   // 2) Carregar tudo o que precisamos de uma vez (todos os meses)
   const [todosPedidos, todoProdPedido, todasCompras, todosParams, todosAportes] = await Promise.all([
-    supa('pedidos?select=id_pedido,valor,status,data_recebimento&status=eq.Finalizado'),
-    supa('produto_pedido?select=id_pedido,id_produto,quantidade'),
-    supa('compras?select=id_compra,valor_transporte,data_compra'),
+    supaAll('pedidos?select=id_pedido,valor,status,data_recebimento&status=eq.Finalizado', 'id_pedido'),
+    supaAll('produto_pedido?select=id_pedido,id_produto,quantidade', 'id_produto_pedido'),
+    supaAll('compras?select=id_compra,valor_transporte,data_compra', 'id_compra'),
     supa('parametros_financeiros?select=mes_referencia,taxa_reinvestimento'),
-    supa('aportes?select=id_aporte,data_aporte,valor'),
+    supaAll('aportes?select=id_aporte,data_aporte,valor', 'id_aporte'),
   ]);
 
   // Mapa de itens de compra por compra (para calcular subtotal)
-  const compraIds = (todasCompras || []).map(c => c.id_compra);
-  let itensPorCompra = {};
-  if (compraIds.length) {
-    const itens = await supa(`compra_insumo?select=id_compra,preco_total&id_compra=in.(${compraIds.join(',')})`);
-    (itens || []).forEach(i => { itensPorCompra[i.id_compra] = (itensPorCompra[i.id_compra] || 0) + (i.preco_total || 0); });
-  }
+  const itensPorCompra = {};
+  const itens = await supaAll('compra_insumo?select=id_compra,preco_total', 'id_compra_insumo');
+  itens.forEach(i => { itensPorCompra[i.id_compra] = (itensPorCompra[i.id_compra] || 0) + (i.preco_total || 0); });
 
   const custoProduto = id => { const p = produtos.find(x => x.id_produto === id); return p ? (p.custo || 0) : 0; };
 
@@ -672,7 +669,7 @@ async function loadAportes() {
   const list = document.getElementById('ap-list');
   list.innerHTML = '<div class="empty-state" style="padding:20px">Carregando…</div>';
   try {
-    aportesList = await supa('aportes?select=*&order=data_aporte.desc') || [];
+    aportesList = await supaAll('aportes?select=*&order=data_aporte.desc', 'id_aporte') || [];
     renderAportes();
   } catch(e) {
     list.innerHTML = `<div class="empty-state" style="padding:20px">Erro: ${e.message}</div>`;

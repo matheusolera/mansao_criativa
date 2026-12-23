@@ -101,12 +101,12 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="shared.js?v=3"></script>
+<script src="shared.js?v=4"></script>
 <script>
 if (!requireAuth()) throw new Error("redirect");
 
 let allData=[], filtered=[], fornecedores=[], produtos=[], expandedIds=new Set(), expandCache={};
-let editingId=null, deletingId=null, currentPage=1;
+let editingId=null, editReq=0, deletingId=null, currentPage=1;
 let sortCol='nome', sortDir='asc';
 const PAGE=15;
 
@@ -114,9 +114,9 @@ async function loadAll() {
   loadStart();
   try {
     const [ins, forn, prod] = await Promise.all([
-      supa('insumos?select=*&order=nome.asc'),
-      supa('fornecedores?select=id_fornecedor,nome&order=nome.asc'),
-      supa('produtos?select=id_produto,nome,id_insumo'),
+      supaAll('insumos?select=*&order=nome.asc', 'id_insumo'),
+      supaAll('fornecedores?select=id_fornecedor,nome&order=nome.asc', 'id_fornecedor'),
+      supaAll('produtos?select=id_produto,nome,id_insumo', 'id_produto'),
     ]);
     allData = ins || []; fornecedores = forn || []; produtos = prod || [];
     filtered = [...allData];
@@ -256,6 +256,7 @@ function addFornecRow(f = {}) {
 }
 
 function openNewModal() {
+  editReq++;
   editingId = null;
   document.getElementById('modalTitle').textContent = 'Novo Insumo';
   document.getElementById('f-nome').value = '';
@@ -266,15 +267,14 @@ function openNewModal() {
 
 async function openEdit(id) {
   const r = allData.find(x => x.id_insumo === id); if (!r) return;
+  const itens = await carregarItensParaEdicao(`insumo_fornecedor?select=*&id_insumo=eq.${id}`);
+  if (!itens) return;
   editingId = id;
   document.getElementById('modalTitle').textContent = 'Editar Insumo';
   document.getElementById('f-nome').value = r.nome || '';
   document.getElementById('f-qtd').value = r.quantidade ?? '';
   document.getElementById('modal-fornec').innerHTML = '';
-  try {
-    const data = await supa(`insumo_fornecedor?select=*&id_insumo=eq.${id}`);
-    (data || []).forEach(f => addFornecRow(f));
-  } catch(e) {}
+  itens.forEach(f => addFornecRow(f));
   openModal('mainModal');
 }
 
@@ -292,22 +292,13 @@ async function saveItem() {
   const btn = document.getElementById('btnSalvar'); btn.disabled = true; btn.textContent = 'Salvando…';
   loadStart();
   try {
-    let insId = editingId;
-    if (editingId) {
-      await supa(`insumos?id_insumo=eq.${editingId}`, { method: 'PATCH', body: JSON.stringify({ nome, quantidade }) });
-    } else {
-      const [r] = await supa('insumos', { method: 'POST', body: JSON.stringify({ nome, quantidade }) });
-      insId = r.id_insumo;
-    }
-    await supa(`insumo_fornecedor?id_insumo=eq.${insId}`, { method: 'DELETE' });
     const fRows = [...document.querySelectorAll('#modal-fornec .sub-row')].map(d => ({
-      id_insumo: insId,
       id_fornecedor: parseInt(d.querySelector('.f-forn').value),
       id_produto_fornecedor: d.querySelector('.f-idprod').value.trim() || null,
       preco: parseFloat(d.querySelector('.f-preco').value) || 0,
       quantidade: parseInt(d.querySelector('.f-qty').value) || 0,
     })).filter(x => x.id_fornecedor);
-    if (fRows.length) await supa('insumo_fornecedor', { method: 'POST', body: JSON.stringify(fRows) });
+    const insId = await salvarComItens('salvar_insumo', editingId, { nome, quantidade }, fRows);
     delete expandCache[insId];
     toast(editingId ? 'Insumo atualizado!' : 'Insumo criado!');
     closeModal('mainModal'); await loadAll();

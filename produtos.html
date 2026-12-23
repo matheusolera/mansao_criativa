@@ -100,7 +100,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="shared.js?v=3"></script>
+<script src="shared.js?v=4"></script>
 <script>
 if (!requireAuth()) throw new Error("redirect");
 
@@ -112,8 +112,8 @@ async function loadAll() {
   loadStart();
   try {
     const [prod, ins] = await Promise.all([
-      supa('produtos?select=*&order=nome.asc'),
-      supa('insumos?select=id_insumo,nome&order=nome.asc'),
+      supaAll('produtos?select=*&order=nome.asc', 'id_produto'),
+      supaAll('insumos?select=id_insumo,nome&order=nome.asc', 'id_insumo'),
     ]);
     allData = prod || []; insumos = ins || [];
     filtered = [...allData];

@@ -67,7 +67,8 @@ function getHeaders() {
   };
 }
 
-async function supa(path, options = {}) {
+// Faz a chamada REST e trata os erros; devolve a resposta crua
+async function supaFetch(path, options = {}) {
   const res = await fetch(`${SUPA_URL}/rest/v1/${path}`, { headers: getHeaders(), ...options });
   if (res.status === 401) {
     clearSession();
@@ -76,10 +77,55 @@ async function supa(path, options = {}) {
   }
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
+    if (err.code === 'PGRST202') throw new Error('Função não encontrada no banco. Aplique os arquivos da pasta sql/ no Supabase.');
     throw new Error(err.message || err.hint || `HTTP ${res.status}`);
   }
-  const text = await res.text();
+  return res;
+}
+
+async function supa(path, options = {}) {
+  const text = await (await supaFetch(path, options)).text();
   return text ? JSON.parse(text) : null;
+}
+
+// Lê TODAS as linhas de uma consulta. O Supabase corta cada resposta em 1.000 linhas
+// sem avisar, então aqui buscamos página por página até completar o total.
+// `pk` é a chave primária: deixa a ordem estável, para não repetir nem pular linhas.
+async function supaAll(path, pk) {
+  const ordem = (path.match(/[?&]order=([^&]*)/) || [])[1];
+  let base = path;
+  if (!ordem) base += `${path.includes('?') ? '&' : '?'}order=${pk}.asc`;
+  else if (!ordem.split(',').some(c => c.startsWith(pk + '.'))) base = path.replace(`order=${ordem}`, `order=${ordem},${pk}.asc`);
+  const headers = { ...getHeaders(), 'Prefer': 'count=exact' };
+  const rows = [];
+  while (true) {
+    const res = await supaFetch(`${base}&limit=1000&offset=${rows.length}`, { headers });
+    const page = await res.json();
+    rows.push(...page);
+    const total = parseInt((res.headers.get('Content-Range') || '').split('/')[1]);
+    if (!page.length || rows.length >= total) return rows;
+  }
+}
+
+// Grava um registro e seus itens em uma única transação (funções em sql/).
+// `id` nulo cria; preenchido, edita. Devolve o id do registro.
+function salvarComItens(funcao, id, dados, itens) {
+  return supa(`rpc/${funcao}`, { method: 'POST', body: JSON.stringify({ p_id: id, p_dados: dados, p_itens: itens }) });
+}
+
+// Busca os itens de um registro antes de abrir a edição. Devolve null se a busca falhar
+// ou se o usuário já tiver aberto outro registro: abrir sem os itens faria o
+// "Salvar" apagá-los. Usa a variável `editReq` da página.
+async function carregarItensParaEdicao(path) {
+  const req = ++editReq;
+  loadStart();
+  try {
+    const itens = await supa(path);
+    return req === editReq ? (itens || []) : null;
+  } catch(e) {
+    if (req === editReq) toast('Não foi possível abrir para edição: ' + e.message, true);
+    return null;
+  } finally { loadDone(); }
 }
 
 // ── LOADING BAR ──
@@ -110,6 +156,8 @@ function toInputDate(d) {
   if (parts[0].length === 2) return `${parts[2]}-${parts[1]}-${parts[0]}`;
   return s;
 }
+// Data de hoje no fuso do usuário ("yyyy-mm-dd")
+function todayLocal() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
 function fmtMoney(v) { return Number(v || 0).toFixed(2).replace('.', ','); }
 
 // ── MÊS CONTÁBIL ──

@@ -95,7 +95,7 @@
       </div>
       <div class="form-group">
         <label>Status</label>
-        <select id="f-status">
+        <select id="f-status" onchange="sugerirRecebimento()">
           <option value="Pendente">Pendente</option>
           <option value="A receber">A receber</option>
           <option value="Finalizado">Finalizado</option>
@@ -147,14 +147,31 @@
   </div>
 </div>
 
+<!-- FINALIZAR: pede a data de recebimento -->
+<div class="modal-overlay" id="finalizarModal">
+  <div class="confirm-modal">
+    <button class="modal-close" onclick="cancelarFinalizar()">✕</button>
+    <p>Quando você recebeu o pagamento do pedido</p>
+    <span class="highlight" id="finalizarNome"></span>
+    <div class="form-group" style="margin-bottom:24px">
+      <label for="fin-data">Data de Recebimento</label>
+      <input type="date" id="fin-data"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="cancelarFinalizar()">Cancelar</button>
+      <button class="btn" id="btnFinalizar" onclick="confirmarFinalizar()">Finalizar</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
-<script src="shared.js?v=3"></script>
+<script src="shared.js?v=4"></script>
 <script>
 if (!requireAuth()) throw new Error("redirect");
 
 let allData=[], filtered=[], clientes=[], produtos=[], expandedIds=new Set(), expandCache={};
 let custosFixos=[], custosVars=[], parametros=[], totalFixosGlobal=0, totalVarsPctGlobal=0;
-let editingId=null, deletingId=null, currentPage=1;
+let editingId=null, editReq=0, deletingId=null, finalizandoId=null, currentPage=1;
 let sortCol = 'id_pedido', sortDir = 'desc';
 const PAGE=15;
 
@@ -210,9 +227,9 @@ async function loadAll() {
   loadStart();
   try {
     const [ped, cli, prod, fixos, vars, params] = await Promise.all([
-      supa('pedidos?select=*&order=id_pedido.desc'),
-      supa('clientes?select=id_cliente,nome,sobrenome&order=nome.asc'),
-      supa('produtos?select=id_produto,nome,preco_unitario,custo&order=nome.asc'),
+      supaAll('pedidos?select=*&order=id_pedido.desc', 'id_pedido'),
+      supaAll('clientes?select=id_cliente,nome,sobrenome&order=nome.asc', 'id_cliente'),
+      supaAll('produtos?select=id_produto,nome,preco_unitario,custo&order=nome.asc', 'id_produto'),
       supa('custos_fixos?select=*'),
       supa('custos_variaveis?select=*'),
       supa('parametros_financeiros?select=mes_referencia,taxa_reinvestimento,faturamento_base'),
@@ -367,7 +384,7 @@ function render() {
         <span data-label="Pagamento">${o.forma_pagamento || '—'}</span>
         <span data-label="Cliente">${clienteNome(o.id_cliente)}</span>
         <span data-label="Data Pedido">${fmtDate(o.data_pedido)}</span>
-        <span data-label="Data Receb.">${fmtDate(o.data_recebimento)}</span>
+        <span data-label="Data Receb.">${o.status === 'Finalizado' && !o.data_recebimento ? '<span style="color:var(--warn);font-weight:600" title="Sem a data de recebimento, este pedido não entra no faturamento">⚠ Sem data</span>' : fmtDate(o.data_recebimento)}</span>
         <span class="status-wrap" data-label="Status">
           <select class="status-select ${sk}" onchange="changeStatus(event,${o.id_pedido})">
             <option value="Pendente"   ${o.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
@@ -407,16 +424,51 @@ function toggleExp(id) {
 async function changeStatus(e, id_pedido) {
   e.stopPropagation();
   const newStatus = e.target.value;
-  const el = e.target;
-  el.disabled = true;
+  const o = allData.find(x => x.id_pedido === id_pedido);
+  // O faturamento usa a data de recebimento: sem ela, o pedido finalizado não é contado
+  if (newStatus === 'Finalizado' && !o.data_recebimento) {
+    finalizandoId = id_pedido;
+    document.getElementById('finalizarNome').textContent = '#' + id_pedido;
+    document.getElementById('fin-data').value = todayLocal();
+    openModal('finalizarModal');
+    return;
+  }
+  e.target.disabled = true;
+  await salvarStatus(o, { status: newStatus });
+}
+
+async function salvarStatus(o, campos) {
+  let ok = false;
   try {
-    await supa(`pedidos?id_pedido=eq.${id_pedido}`, { method: 'PATCH', body: JSON.stringify({ status: newStatus }) });
-    const o = allData.find(x => x.id_pedido === id_pedido);
-    if (o) o.status = newStatus;
-    el.className = 'status-select ' + statusKey(newStatus);
+    await supa(`pedidos?id_pedido=eq.${o.id_pedido}`, { method: 'PATCH', body: JSON.stringify(campos) });
+    Object.assign(o, campos);
     toast('Status atualizado!');
+    ok = true;
   } catch(err) { toast('Erro: ' + err.message, true); }
-  el.disabled = false;
+  render(); // se falhou, volta a mostrar o status que está no banco
+  return ok;
+}
+
+function cancelarFinalizar() {
+  finalizandoId = null;
+  closeModal('finalizarModal');
+  render();
+}
+
+async function confirmarFinalizar() {
+  const data_recebimento = document.getElementById('fin-data').value;
+  if (!data_recebimento) { toast('Informe a data de recebimento.', true); return; }
+  const btn = document.getElementById('btnFinalizar');
+  btn.disabled = true;
+  const o = allData.find(x => x.id_pedido === finalizandoId);
+  if (await salvarStatus(o, { status: 'Finalizado', data_recebimento })) { finalizandoId = null; closeModal('finalizarModal'); }
+  btn.disabled = false;
+}
+
+// No formulário: ao escolher "Finalizado", sugere hoje como data de recebimento
+function sugerirRecebimento() {
+  const data = document.getElementById('f-data-recebimento');
+  if (document.getElementById('f-status').value === 'Finalizado' && !data.value) data.value = todayLocal();
 }
 
 function openModal(id) { document.getElementById(id).classList.add('visible'); }
@@ -449,6 +501,7 @@ function fillPreco(sel) {
 }
 
 function openNewModal() {
+  editReq++;
   editingId = null;
   document.getElementById('modalTitle').textContent = 'Novo Pedido';
   populateClienteSelect();
@@ -463,8 +516,10 @@ function openNewModal() {
   openModal('mainModal');
 }
 
-function openEdit(id) {
+async function openEdit(id) {
   const o = allData.find(x => x.id_pedido === id); if (!o) return;
+  const itens = await carregarItensParaEdicao(`produto_pedido?select=*&id_pedido=eq.${id}`);
+  if (!itens) return;
   editingId = id;
   document.getElementById('modalTitle').textContent = 'Editar Pedido #' + id;
   populateClienteSelect(o.id_cliente);
@@ -475,15 +530,8 @@ function openEdit(id) {
   document.getElementById('f-data-recebimento').value = toInputDate(o.data_recebimento);
 
   document.getElementById('modal-products').innerHTML = '';
-  const cached = expandCache[id];
-  if (cached && cached.length) { cached.forEach(p => addProductRow(p)); }
-  else {
-    // load products and populate
-    supa(`produto_pedido?select=*&id_pedido=eq.${id}`).then(data => {
-      (data || []).forEach(p => addProductRow(p));
-      if (!data || !data.length) addProductRow();
-    }).catch(() => addProductRow());
-  }
+  itens.forEach(p => addProductRow(p));
+  if (!itens.length) addProductRow();
   openModal('mainModal');
 }
 
@@ -501,6 +549,7 @@ async function saveItem() {
   const data_recebimento = document.getElementById('f-data-recebimento').value || null;
 
   if (!id_cliente) { toast('Selecione um cliente.', true); return; }
+  if (status === 'Finalizado' && !data_recebimento) { toast('Informe a data de recebimento para finalizar o pedido.', true); return; }
 
   const prods = [...document.querySelectorAll('#modal-products .sub-row')].map(d => {
     const id_produto = parseInt(d.querySelector('.p-produto').value);
@@ -518,17 +567,7 @@ async function saveItem() {
   btn.disabled = true; btn.textContent = 'Salvando…';
   loadStart();
   try {
-    let pedId = editingId;
-    if (editingId) {
-      await supa(`pedidos?id_pedido=eq.${editingId}`, { method: 'PATCH', body: JSON.stringify(payload) });
-      await supa(`produto_pedido?id_pedido=eq.${editingId}`, { method: 'DELETE' });
-    } else {
-      const [r] = await supa('pedidos', { method: 'POST', body: JSON.stringify(payload) });
-      pedId = r.id_pedido;
-    }
-    if (prods.length) {
-      await supa('produto_pedido', { method: 'POST', body: JSON.stringify(prods.map(p => ({ ...p, id_pedido: pedId }))) });
-    }
+    const pedId = await salvarComItens('salvar_pedido', editingId, payload, prods);
     delete expandCache[pedId];
     toast(editingId ? 'Pedido atualizado!' : 'Pedido criado!');
     closeModal('mainModal');

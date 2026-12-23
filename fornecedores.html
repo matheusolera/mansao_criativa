@@ -101,7 +101,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="shared.js?v=3"></script>
+<script src="shared.js?v=4"></script>
 <script>
 if (!requireAuth()) throw new Error("redirect");
 
@@ -112,7 +112,7 @@ const PAGE=15;
 async function loadAll() {
   loadStart();
   try {
-    const data = await supa('fornecedores?select=*&order=nome.asc');
+    const data = await supaAll('fornecedores?select=*&order=nome.asc', 'id_fornecedor');
     allData = data || []; filtered = [...allData]; applySort(); render();
   } catch(e) { toast('Erro: ' + e.message, true); document.getElementById('data-list').innerHTML = `<div class="empty-state">Erro: ${e.message}</div>`; }
   loadDone();
