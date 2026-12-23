@@ -25,7 +25,7 @@ Sistema web de gestão para uma empresa de itens personalizados. Cobre o ciclo c
 | `relatorio.html` | Dashboard de **Relatórios** — KPIs e gráficos (Chart.js). Destino após login. |
 | `pedidos.html` | CRUD de pedidos, com itens (produtos) por pedido e **cálculo de lucro real por venda** (ver 5.10). |
 | `clientes.html` | CRUD de clientes. |
-| `produtos.html` | CRUD de produtos, incluindo custo e técnica. |
+| `produtos.html` | CRUD de produtos, incluindo custo e técnica, com alerta de margem baixa (ver 5.12). |
 | `insumos.html` | CRUD de insumos, com vínculo a fornecedores e visão de produtos que os usam. |
 | `fornecedores.html` | CRUD de fornecedores. |
 | `compras.html` | CRUD de compras de insumos, com rateio de transporte. |
@@ -33,7 +33,7 @@ Sistema web de gestão para uma empresa de itens personalizados. Cobre o ciclo c
 | `balanco.html` | Balanço mensal: faturamento, CPV, lucro, orçamento de compras, saldo acumulado e aportes. |
 | `financeiro.html` | Parâmetros financeiros por mês + calculadora de preço de venda. |
 | `shared.js` | Núcleo compartilhado: config Supabase, auth, REST, helpers de formatação, mês contábil, paginação, menu mobile e botão de tema claro/escuro. |
-| `sql/` | Migrações do banco, para aplicar em ordem no SQL Editor do Supabase: funções de gravação (ver 4.5) e otimização (ver 4.6). |
+| `sql/` | Migrações do banco, para aplicar em ordem no SQL Editor do Supabase: funções de gravação (ver 4.5), otimização (ver 4.6) e custo na venda (ver 4.8). |
 | `style.css` | Folha de estilos unificada de todas as telas, com as cores da marca e o tema escuro. |
 | `img/logo.png` | Logo principal (versão bege, para fundo rosa), exibido com 130px de largura. |
 | `img/favicon.svg`, `favicon.ico`, `img/favicon-192.png`, `img/apple-touch-icon.png` | Ícone da aba (lâmpada da marca, sem fundo). O SVG é vetorizado e fica nítido em qualquer tamanho; os PNG/ICO são gerados dele para navegadores sem suporte a SVG e para o iPhone/iPad. |
@@ -229,6 +229,7 @@ usuarios (espelha auth.users) ──< kanban_cards (tarefas do Kanban)
 | quantidade | int8 | |
 | preco_unitario | float8 | |
 | preco_total | float8 | quantidade × preço unitário |
+| custo_unitario | float8 | **custo do produto no momento da venda** (ver 4.8); nulo se o produto ainda não tinha custo |
 
 #### `compras`
 | Coluna | Tipo | Notas |
@@ -368,7 +369,8 @@ CREATE TABLE produto_pedido (
   id_produto        int8 REFERENCES produtos(id_produto),
   quantidade        int8,
   preco_unitario    float8,
-  preco_total       float8
+  preco_total       float8,
+  custo_unitario    float8  -- preenchido pelo banco, ver sql/003
 );
 
 -- COMPRAS
@@ -498,14 +500,24 @@ Aplicado em 23/12/2026, depois do 001. Pode ser rodado de novo sem problema e de
 
 O backup completo é um arquivo `.sql` com estrutura, dados, sequências, chaves, RLS, permissões e funções. Ele **não fica no repositório**, porque o repositório é público e o arquivo tem dados de clientes. Guarde-o em local seguro.
 
-- **Restaurar**: Supabase → SQL Editor → colar o arquivo → Run. Ele apaga e recria as 15 tabelas do `public` numa única transação; os logins do Supabase Auth não são afetados. Se o backup for anterior a 23/12/2026, aplique em seguida `sql/002_otimizacao.sql`.
+- **Restaurar**: Supabase → SQL Editor → colar o arquivo → Run. Ele apaga e recria as 15 tabelas do `public` numa única transação; os logins do Supabase Auth não são afetados. Se o backup for anterior a 23/12/2026, aplique em seguida `sql/002_otimizacao.sql` e `sql/003_custo_na_venda.sql`.
 - **Último backup**: `mansao_criativa_backup_2026-12-23.sql`, gerado em 23/12/2026 antes de os dados serem zerados, com 510 linhas (64 pedidos, 46 clientes, 47 produtos, 70 insumos, 31 compras etc.). Depois dele, todas as tabelas foram limpas e os ids voltaram a 1; só a tabela `usuarios` foi mantida.
+
+### 4.8 Custo no momento da venda (`sql/003_custo_na_venda.sql`)
+
+Cada item de pedido guarda em `custo_unitario` o custo que o produto tinha quando foi vendido. Mudar o custo do produto depois não altera o lucro nem o CPV das vendas já feitas. Quem grava é o banco, então vale para qualquer tela:
+
+- **Item novo**: o gatilho `guardar_custo_do_item` copia `produtos.custo`.
+- **Produto ainda sem custo** (0 ou o marcador R$ 0,01): o item fica nulo, as telas usam o custo atual, e o gatilho `completar_custo_dos_itens` grava o primeiro custo de verdade assim que ele for preenchido.
+- **Editar o pedido**: `salvar_pedido` mantém o custo guardado dos produtos que continuam nele. Para um item receber o custo atual (por exemplo, se o cadastro estava errado), retire o produto, salve e inclua de novo.
+
+Se o `001` for executado de novo, execute este em seguida, porque ele substitui `salvar_pedido`.
 
 ---
 
 ## 5. Lógica de Negócio
 
-Toda calculada no front-end; o banco não tem triggers nem funções de cálculo.
+Toda calculada no front-end; o banco não faz cálculos, só guarda o custo de cada item na venda (ver 4.8).
 
 ### 5.1 Mês Contábil (fechamento dia 5)
 
@@ -540,9 +552,9 @@ O faturamento do balanço considera apenas pedidos com `status = 'Finalizado'`, 
 ### 5.3 CPV (Custo dos Produtos Vendidos)
 
 ```
-CPV = Σ (produtos.custo × produto_pedido.quantidade)
+CPV = Σ (custo do item × produto_pedido.quantidade)
 ```
-…para os itens dos pedidos finalizados/recebidos no mês.
+…para os itens dos pedidos finalizados/recebidos no mês. O custo do item é o guardado na venda (`produto_pedido.custo_unitario`) ou, se nulo, `produtos.custo`.
 
 ### 5.4 Reinvestimento e Lucro Operacional
 
@@ -611,14 +623,14 @@ Preço = Custo do Produto ÷ (1 − Variáveis% − Lucro% − Reinvestimento% �
 
 ### 5.10 Lucro Real por Venda (Pedidos)
 
-Na tela de Pedidos, ao expandir um pedido, cada produto mostra seu lucro real (% e R$) e o rodapé mostra o lucro total da venda. Tudo calculado na hora, sem coluna nova no banco.
+Na tela de Pedidos, ao expandir um pedido, cada produto mostra seu lucro real (% e R$) e o rodapé mostra o lucro total da venda. Calculado na hora, com o custo guardado na venda.
 
 Por item:
 ```
 lucro%_item   = 1 − (custo × qtd / cobrado) − variáveis% − reinvestimento% − (fixos / faturamento_base)
 lucro_R$_item = cobrado × lucro%_item
 ```
-Onde `cobrado` = `produto_pedido.preco_total` e `custo` = `produtos.custo`.
+Onde `cobrado` = `produto_pedido.preco_total` e `custo` = `produto_pedido.custo_unitario` (ou `produtos.custo`, se nulo).
 
 Lucro da venda (média ponderada, conforme solicitado):
 ```
@@ -628,7 +640,7 @@ lucro%_venda   = Σ lucro_R$_item / valor total da venda
 
 - **Parâmetros usados:** os do **mês contábil da `data_recebimento`** do pedido (cada venda calculada com a realidade da sua época).
 - **Lucro parcial:** se o pedido não tem `data_recebimento`, ou o mês não tem parâmetros financeiros configurados, os componentes ausentes contam como 0% e um aviso amarelo é exibido.
-- Como o custo lido é o **atual** de `produtos.custo`, corrigir o custo de um produto recalcula o lucro histórico automaticamente.
+- O custo é o do **momento da venda**: mudar o custo de um produto não recalcula as vendas antigas (ver 4.8).
 
 ### 5.11 Kanban (tarefas)
 
@@ -639,6 +651,19 @@ Quadro de tarefas com **5 colunas fixas que representam o status**: Novo → A f
 - **Drag-and-drop:** implementado com pointer events (não a API nativa), para o efeito fluido "pendurado no mouse" com placeholder tracejado. Arrastar entre colunas muda o `status`; dentro da coluna, reordena.
 - **Persistência da ordem:** o campo `ordem` é `float8`. Ao soltar um card entre dois outros, a nova ordem é a **média** das ordens vizinhas (ex: entre 1 e 2 → 1.5), então só um card é atualizado por movimento, sem reescrever a coluna inteira.
 - As colunas usam `flex: 1` para se ajustarem à largura da tela sem scroll lateral; no mobile empilham em coluna única.
+
+### 5.12 Alerta de Margem (Produtos)
+
+Na lista de Produtos, quem tem margem abaixo de **20%** mostra `⚠` e a margem ao lado do nome.
+
+```
+margem = (preço de venda − custo do produto) ÷ preço de venda
+```
+
+- O limite é a constante `MARGEM_MINIMA` em `produtos.html`.
+- Não desconta custos fixos, variáveis nem reinvestimento; para isso existe a calculadora (5.9).
+- Produto com preço ou custo zerado, ou com o marcador R$ 0,01, não recebe alerta.
+- É só um aviso: preço e custo nunca mudam sozinhos.
 
 ---
 

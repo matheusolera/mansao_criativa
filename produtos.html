@@ -168,6 +168,19 @@ function filterData() {
   currentPage = 1; render();
 }
 
+// Margem = (preço − custo) ÷ preço. Nula enquanto preço ou custo não foram preenchidos (0 ou o marcador 0,01).
+const MARGEM_MINIMA = 20; // %
+function margemProduto(r) {
+  const preco = parseFloat(r.preco_unitario) || 0, custo = parseFloat(r.custo) || 0;
+  return preco > 0.01 && custo > 0.01 ? (preco - custo) / preco * 100 : null;
+}
+function alertaMargem(r) {
+  const m = margemProduto(r);
+  if (m === null || m >= MARGEM_MINIMA) return '';
+  const pct = (Math.floor(m * 10) / 10).toFixed(1).replace('.', ',') + '%'; // para baixo: 19,99% não vira "20,0%"
+  return `<b title="Margem de ${pct}, abaixo de ${MARGEM_MINIMA}%" style="color:var(--danger);font-size:.8rem;margin-right:6px">⚠ ${pct}</b>`;
+}
+
 function render() {
   const el = document.getElementById('data-list');
   if (!filtered.length) { el.innerHTML = '<div class="empty-state">Nenhum produto encontrado.</div>'; document.getElementById('pagination').innerHTML = ''; return; }
@@ -176,7 +189,7 @@ function render() {
   el.innerHTML = page.map(r => `
     <div class="data-row tbl-produtos">
       <span class="id-cell" data-label="ID">#${r.id_produto}</span>
-      <span class="left" data-label="Nome">${r.nome}</span>
+      <span class="left" data-label="Nome"><i style="font-style:normal">${alertaMargem(r)}${r.nome}</i></span>
       <span data-label="Preço Unit.">R$ ${fmtMoney(r.preco_unitario)}</span>
       <span data-label="Custo">R$ ${fmtMoney(r.custo)}</span>
       <span data-label="Técnica">${r.tecnica || '—'}</span>

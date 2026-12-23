@@ -251,6 +251,11 @@ function custoProduto(id) {
   return p ? (parseFloat(p.custo) || 0) : 0;
 }
 
+// Custo de um item vendido: o guardado na venda; sem ele, o cadastrado hoje (ver sql/003)
+function custoItem(it) {
+  return it.custo_unitario == null ? custoProduto(it.id_produto) : (parseFloat(it.custo_unitario) || 0);
+}
+
 // Parâmetros financeiros de um mês contábil (yyyy-mm), mesma lógica da calculadora do Financeiro.
 // Custos variáveis já são percentuais; fixos entram como (fixos ÷ faturamento_base).
 function paramsDoMes(mesStr) {
@@ -279,7 +284,7 @@ function calcularLucroPedido(pedido, itens) {
   let somaLucroReais = 0, somaVenda = 0;
   const itensCalc = itens.map(it => {
     const receita = parseFloat(it.preco_total) || 0;
-    const custo   = custoProduto(it.id_produto) * (parseFloat(it.quantidade) || 0);
+    const custo   = custoItem(it) * (parseFloat(it.quantidade) || 0);
     const fracCusto = receita > 0 ? (custo / receita) : 0;
     const lucroPctItem = 1 - fracCusto - pr.fracVar - pr.fracReinv - pr.fracFixo;
     const lucroReaisItem = receita * lucroPctItem;
