@@ -213,8 +213,8 @@ usuarios (espelha auth.users) ──< kanban_cards (tarefas do Kanban)
 | id_pedido | int8 PK | |
 | valor | float8 | valor total do pedido |
 | forma_pagamento | varchar | |
-| data_pedido | date | data em que o pedido foi feito |
-| data_recebimento | date | **data em que o pagamento foi recebido** (base do faturamento — regime de caixa) |
+| data_pedido | varchar | `yyyy-mm-dd`; data em que o pedido foi feito |
+| data_recebimento | varchar | `yyyy-mm-dd`; **data em que o pagamento foi recebido** (base do faturamento — regime de caixa) |
 | status | varchar | `Pendente`, `A receber`, `Finalizado` ou `Cancelado` (ver 5.2) |
 | id_cliente | int8 FK → clientes | |
 
@@ -353,8 +353,8 @@ CREATE TABLE pedidos (
   id_pedido        bigserial PRIMARY KEY,
   valor            float8,
   forma_pagamento  varchar,
-  data_pedido      date,
-  data_recebimento date,
+  data_pedido      varchar,  -- yyyy-mm-dd
+  data_recebimento varchar,  -- yyyy-mm-dd
   status           varchar,
   id_cliente       int8 REFERENCES clientes(id_cliente)
 );
