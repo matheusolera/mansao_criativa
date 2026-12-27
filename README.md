@@ -25,7 +25,7 @@ Sistema web de gestão para uma empresa de itens personalizados. Cobre o ciclo c
 | `relatorio.html` | Dashboard de **Relatórios** — KPIs e gráficos (Chart.js). Destino após login. Só nesta tela, produtos com "embalagem" no nome ficam fora dos mais vendidos e da receita (por isso ela pode ser menor que o faturamento do Balanço). |
 | `pedidos.html` | CRUD de pedidos, com itens (produtos) por pedido e **cálculo de lucro real por venda** (ver 5.10). |
 | `clientes.html` | CRUD de clientes. |
-| `produtos.html` | CRUD de produtos, incluindo custo e técnica, com alerta de margem baixa (ver 5.12). |
+| `produtos.html` | CRUD de produtos, incluindo custo e técnica, com lucro líquido e alerta de margem baixa (ver 5.12). |
 | `insumos.html` | CRUD de insumos, com vínculo a fornecedores e visão de produtos que os usam. |
 | `fornecedores.html` | CRUD de fornecedores. |
 | `compras.html` | CRUD de compras de insumos, com rateio de transporte. |
@@ -652,17 +652,23 @@ Quadro de tarefas com **5 colunas fixas que representam o status**: Novo → A f
 - **Persistência da ordem:** o campo `ordem` é `float8`. Ao soltar um card entre dois outros, a nova ordem é a **média** das ordens vizinhas (ex: entre 1 e 2 → 1.5), então só um card é atualizado por movimento, sem reescrever a coluna inteira.
 - As colunas usam `flex: 1` para se ajustarem à largura da tela sem scroll lateral; no mobile empilham em coluna única.
 
-### 5.12 Alerta de Margem (Produtos)
+### 5.12 Lucro e Alerta de Margem (Produtos)
 
-A lista de Produtos mostra a margem de cada um na coluna **Lucro**. Quem está abaixo de **20%** também mostra `⚠` e a margem ao lado do nome.
+A coluna **Lucro** da lista de Produtos mostra o lucro líquido estimado, sem descontar o reinvestimento:
 
 ```
 margem = (preço de venda − custo do produto) ÷ preço de venda
+lucro  = margem − variáveis% − (fixos ÷ faturamento_base)
 ```
 
+- `faturamento_base`: o preenchido mais recente, até o mês contábil atual. Sem nenhum, os fixos não são descontados e o número recebe `*`.
+- Difere do lucro por venda (5.10), que também desconta o reinvestimento.
+
+**Alerta:** quem tem **margem** abaixo de **20%** mostra `⚠` e a margem ao lado do nome.
+
 - O limite é a constante `MARGEM_MINIMA` em `produtos.html`.
-- Não desconta custos fixos, variáveis nem reinvestimento; para isso existe a calculadora (5.9).
-- Produto com preço ou custo zerado, ou com o marcador R$ 0,01, não recebe alerta.
+- O alerta usa a margem, que não desconta custos fixos, variáveis nem reinvestimento.
+- Produto com preço ou custo zerado, ou com o marcador R$ 0,01, não recebe alerta e mostra `—` no lucro.
 - É só um aviso: preço e custo nunca mudam sozinhos.
 
 ---
