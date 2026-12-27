@@ -22,7 +22,7 @@ Sistema web de gestão para uma empresa de itens personalizados. Cobre o ciclo c
 | Arquivo | Função |
 |---------|--------|
 | `index.html` | Tela de **login** (página de entrada do sistema). |
-| `relatorio.html` | Dashboard de **Relatórios** — KPIs e gráficos (Chart.js). Destino após login. |
+| `relatorio.html` | Dashboard de **Relatórios** — KPIs e gráficos (Chart.js). Destino após login. Só nesta tela, produtos com "embalagem" no nome ficam fora dos mais vendidos e da receita (por isso ela pode ser menor que o faturamento do Balanço). |
 | `pedidos.html` | CRUD de pedidos, com itens (produtos) por pedido e **cálculo de lucro real por venda** (ver 5.10). |
 | `clientes.html` | CRUD de clientes. |
 | `produtos.html` | CRUD de produtos, incluindo custo e técnica, com alerta de margem baixa (ver 5.12). |

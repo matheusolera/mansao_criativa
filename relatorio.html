@@ -43,7 +43,7 @@
 <main class="main">
   <h1 class="page-title">Relatórios</h1>
   <div class="kpi-grid">
-    <div class="kpi-card"><div class="kpi-label">Receita Total</div><div class="kpi-value" id="kpi-receita">—</div><div class="kpi-sub" id="kpi-receita-sub">pedidos recebidos</div></div>
+    <div class="kpi-card"><div class="kpi-label">Receita Total</div><div class="kpi-value" id="kpi-receita">—</div><div class="kpi-sub" id="kpi-receita-sub">pedidos recebidos, sem embalagens</div></div>
     <div class="kpi-card"><div class="kpi-label">Pedidos</div><div class="kpi-value" id="kpi-pedidos">—</div><div class="kpi-sub">cadastrados</div></div>
     <div class="kpi-card"><div class="kpi-label">Clientes</div><div class="kpi-value" id="kpi-clientes">—</div><div class="kpi-sub">cadastrados</div></div>
     <div class="kpi-card"><div class="kpi-label">Ticket Médio</div><div class="kpi-value" id="kpi-ticket">—</div><div class="kpi-sub">por pedido recebido</div></div>
@@ -94,6 +94,19 @@ function barCfg(labels, data, t) {
 // (regime de caixa, a mesma regra do Balanço)
 function foiRecebido(p) { return p.status === 'Finalizado' && !!p.data_recebimento; }
 
+// Embalagens ficam fora desta tela: não contam nos mais vendidos nem na receita
+function ehEmbalagem(item) { return /embalage[mn]/i.test(item.produtos?.nome || ''); }
+
+// Tira os itens de embalagem e desconta o valor deles do total de cada pedido
+function semEmbalagens(pedidos, itens) {
+  const desconto = {};
+  itens.filter(ehEmbalagem).forEach(i => { desconto[i.id_pedido] = (desconto[i.id_pedido] || 0) + (i.preco_total || 0); });
+  return {
+    pedidos: pedidos.map(p => ({ ...p, valor: Math.max(0, (p.valor || 0) - (desconto[p.id_pedido] || 0)) })),
+    prodPedido: itens.filter(i => !ehEmbalagem(i)),
+  };
+}
+
 function renderCharts() {
   if (!reportData) return;
   charts.forEach(c => c.destroy()); charts = [];
@@ -129,16 +142,17 @@ function renderCharts() {
 async function loadReports() {
   loadStart();
   try {
-    const [pedidos, clientes, prodPedido] = await Promise.all([
+    const [todosPedidos, clientes, itens] = await Promise.all([
       supaAll('pedidos?select=id_pedido,valor,status,data_pedido,data_recebimento,id_cliente', 'id_pedido'),
       supaAll('clientes?select=id_cliente,nome,sobrenome', 'id_cliente'),
       supaAll('produto_pedido?select=id_pedido,id_produto,quantidade,preco_total,produtos(nome)', 'id_produto_pedido'),
     ]);
+    const { pedidos, prodPedido } = semEmbalagens(todosPedidos, itens);
     const recebidos = pedidos.filter(foiRecebido);
     const totalReceita = recebidos.reduce((s,p)=>s+(p.valor||0),0);
     const ticket = recebidos.length ? totalReceita/recebidos.length : 0;
     const semData = pedidos.filter(p => p.status === 'Finalizado' && !p.data_recebimento).length;
-    if (semData) document.getElementById('kpi-receita-sub').textContent = `pedidos recebidos · ${semData} finalizado${semData > 1 ? 's' : ''} sem data de fora`;
+    if (semData) document.getElementById('kpi-receita-sub').textContent = `pedidos recebidos, sem embalagens · ${semData} finalizado${semData > 1 ? 's' : ''} sem data de fora`;
     document.getElementById('kpi-receita').textContent  = 'R$ '+fmtMoney(totalReceita);
     document.getElementById('kpi-pedidos').textContent  = pedidos.length;
     document.getElementById('kpi-clientes').textContent = clientes.length;
