@@ -10,6 +10,12 @@
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2"/>
   <link rel="stylesheet" href="style.css?v=3"/>
   <script>try{var t=localStorage.getItem('mc_theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
+  <style>
+    /* Coluna discreta com o lucro (%) de cada produto, antes das ações */
+    .tbl-produtos { grid-template-columns: 44px 1fr 92px 92px 100px 124px 54px 76px; }
+    @media (max-width: 1200px) { .tbl-produtos { grid-template-columns: 36px 1fr 84px 76px 80px 76px 50px 70px; } }
+    .data-row .lucro-cell { font-size: .78rem; color: var(--text-mid); }
+  </style>
 </head>
 <body>
 <div class="loading-bar" id="loadingBar"></div>
@@ -59,6 +65,7 @@
       <span class="sortable" onclick="setSort('custo')" data-col="custo">Custo <span class="sort-arrow"></span></span>
       <span class="sortable" onclick="setSort('tecnica')" data-col="tecnica">Técnica <span class="sort-arrow"></span></span>
       <span>Insumo</span>
+      <span title="(preço − custo) ÷ preço">Lucro</span>
       <span>Ações</span>
     </div>
     <div id="data-list"><div class="empty-state">Carregando produtos…</div></div>
@@ -174,10 +181,12 @@ function margemProduto(r) {
   const preco = parseFloat(r.preco_unitario) || 0, custo = parseFloat(r.custo) || 0;
   return preco > 0.01 && custo > 0.01 ? (preco - custo) / preco * 100 : null;
 }
+function fmtMargem(m) { return (Math.floor(m * 10) / 10).toFixed(1).replace('.', ',') + '%'; } // para baixo: 19,99% não vira "20,0%"
+function lucroProduto(r) { const m = margemProduto(r); return m === null ? '—' : fmtMargem(m); }
 function alertaMargem(r) {
   const m = margemProduto(r);
   if (m === null || m >= MARGEM_MINIMA) return '';
-  const pct = (Math.floor(m * 10) / 10).toFixed(1).replace('.', ',') + '%'; // para baixo: 19,99% não vira "20,0%"
+  const pct = fmtMargem(m);
   return `<b title="Margem de ${pct}, abaixo de ${MARGEM_MINIMA}%" style="color:var(--danger);font-size:.8rem;margin-right:6px">⚠ ${pct}</b>`;
 }
 
@@ -194,6 +203,7 @@ function render() {
       <span data-label="Custo">R$ ${fmtMoney(r.custo)}</span>
       <span data-label="Técnica">${r.tecnica || '—'}</span>
       <span data-label="Insumo">${getInsumoNome(r.id_insumo)}</span>
+      <span class="lucro-cell" data-label="Lucro">${lucroProduto(r)}</span>
       <span class="row-actions">
         <button class="btn-icon btn-edit-icon" onclick="openEdit(${r.id_produto})" title="Editar"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M9.5 2.5L11.5 4.5L5 11H3v-2L9.5 2.5Z" stroke-width="1.8" stroke-linejoin="round" style="stroke:var(--warn)"/></svg></button>
         <button class="btn-icon btn-del-icon" onclick="openDel(${r.id_produto})" title="Excluir"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M2.5 4h9M5.5 4V2.5h3V4M6 6.5v4M8 6.5v4M3.5 4l.5 8h6l.5-8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--danger)"/></svg></button>
