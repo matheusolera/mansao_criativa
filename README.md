@@ -654,7 +654,7 @@ Quadro de tarefas com **5 colunas fixas que representam o status**: Novo → A f
 
 ### 5.12 Alerta de Margem (Produtos)
 
-A lista de Produtos mostra a margem de cada um na coluna **Lucro**. Quem está abaixo de **20%** também mostra `⚠` e a margem ao lado do nome.
+A lista de Produtos mostra a margem de cada um na coluna **Margem**. Quem está abaixo de **20%** também mostra `⚠` e a margem ao lado do nome.
 
 ```
 margem = (preço de venda − custo do produto) ÷ preço de venda
